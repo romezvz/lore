@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lore.romezvz.com/sitemap.xml

@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers: static assets only (LORE runs entirely in the browser; no API, no data stored).
+  "name": "lore",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./dist/lore/browser",
+    // Client-side routes (/feel, /play/orbit, /settings…) are served index.html.
+    "not_found_handling": "single-page-application"
+  },
+  // Production address (Cloudflare creates its DNS record and certificate). workers.dev stays as a fallback.
+  "routes": [{ "pattern": "lore.romezvz.com", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": false
+}
