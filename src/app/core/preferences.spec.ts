@@ -1,0 +1,48 @@
+import { TestBed } from '@angular/core/testing';
+import { LanguageService } from './language.service';
+import { MotionService } from './motion.service';
+import { ThemeService } from './theme.service';
+
+describe('preferences', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.className = '';
+    TestBed.resetTestingModule();
+  });
+
+  it('applies and saves the theme', () => {
+    const theme = TestBed.inject(ThemeService);
+    theme.set('dark');
+    TestBed.tick();
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('lore-theme')).toBe('dark');
+    theme.set('light');
+    TestBed.tick();
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+  });
+
+  it('applies and saves reduced motion', () => {
+    const motion = TestBed.inject(MotionService);
+    motion.set('reduced');
+    TestBed.tick();
+    expect(motion.reduced()).toBe(true);
+    expect(document.documentElement.classList.contains('reduce-motion')).toBe(true);
+    expect(localStorage.getItem('lore-motion')).toBe('reduced');
+  });
+
+  it('switches language instantly and saves it', () => {
+    const i18n = TestBed.inject(LanguageService);
+    i18n.set('ca');
+    TestBed.tick();
+    expect(i18n.t().common.anotherQuestion).toBe('Una altra pregunta');
+    expect(document.documentElement.lang).toBe('ca');
+    expect(localStorage.getItem('lore-lang')).toBe('ca');
+  });
+
+  it('ignores unknown stored values', () => {
+    localStorage.setItem('lore-theme', 'purple');
+    localStorage.setItem('lore-lang', 'xx');
+    expect(TestBed.inject(ThemeService).preference()).toBe('system');
+    expect(TestBed.inject(LanguageService).lang()).toBe('en');
+  });
+});

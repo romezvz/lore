@@ -1,0 +1,297 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Colour tokens (RGB channels) from the Stitch design system. Dark applies with the `dark` class
+ * on <html>. Light `muted` is #666666 instead of the design system's #737373 (final design audit):
+ * #737373 stays at 4.1–4.4:1 on the canvas and secondary surface; #666666 reaches 5.0–5.7:1.
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+    --color-background: 247 247 245;
+    --color-surface: 255 255 255;
+    --color-surface-secondary: 239 239 236;
+    --color-primary: 23 23 23;
+    --color-on-primary: 245 245 242;
+    --color-on-surface: 23 23 23;
+    --color-muted: 102 102 102;
+    --color-border: 229 229 226;
+    /* Eyes and mouths of the LORE Faces take the colour of what the face sits on. */
+    --cutout: var(--color-surface);
+  }
+
+  .dark {
+    color-scheme: dark;
+    --color-background: 18 18 18;
+    --color-surface: 28 28 28;
+    --color-surface-secondary: 37 37 37;
+    --color-primary: 245 245 242;
+    --color-on-primary: 23 23 23;
+    --color-on-surface: 245 245 242;
+    --color-muted: 163 163 163;
+    --color-border: 48 48 48;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background font-sans text-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+}
+
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Reduced motion (system setting or Settings → Motion → Reduced): `reduce-motion` on <html>. */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@layer components {
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Filled pill, highest emphasis: one per view (Another question). */
+  .btn-primary {
+    @apply focus-ring inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-8 font-sans text-label-lg text-on-primary transition-opacity duration-state-change ease-state-change hover:opacity-90 active:opacity-80;
+  }
+
+  /* Outlined pill for tool actions (Reset, Clear). */
+  .btn-pill {
+    @apply focus-ring inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-4 font-sans text-label-md text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary lg:px-6;
+  }
+
+  /* Text-only action (Choose another emotion). */
+  .btn-quiet {
+    @apply focus-ring inline-flex min-h-11 items-center justify-center rounded-full px-6 font-sans text-label-md text-muted transition-colors duration-state-change ease-state-change hover:text-on-surface;
+  }
+
+  .icon-btn {
+    @apply focus-ring inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-on-surface transition-colors duration-state-change ease-state-change;
+  }
+
+  /* Small uppercase mono label (section names, page labels). */
+  .eyebrow {
+    @apply font-mono text-label-sm uppercase;
+  }
+
+  /* Page frame shared by every screen: Stitch margins per breakpoint, full height. */
+  .page {
+    @apply mx-auto flex min-h-dvh w-full max-w-[1280px] flex-col px-6 pb-8 pt-6 md:px-8 lg:px-12 lg:py-8;
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .page {
+      padding-left: max(2rem, env(safe-area-inset-left));
+      padding-right: max(2rem, env(safe-area-inset-right));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page {
+      padding-left: max(3rem, env(safe-area-inset-left));
+      padding-right: max(3rem, env(safe-area-inset-right));
+    }
+  }
+
+  /* Play stages (Orbit, Flow, Balance). */
+  .stage {
+    @apply focus-ring relative w-full max-w-[780px] touch-none select-none overflow-hidden rounded-xl border border-border bg-surface;
+    height: clamp(300px, 58dvh, 540px);
+  }
+}
+
+/*
+ * LORE Faces (ui/face.ts). Idle motion from the Stitch export (feel_emotion_selection): slow,
+ * organic, each face with its own rhythm. Blinks only on faces with open, round eyes.
+ */
+.face {
+  --blink: 5.2s;
+}
+.face .cut {
+  fill: rgb(var(--cutout));
+}
+.face .cut-s {
+  fill: none;
+  stroke: rgb(var(--cutout));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.face-idle,
+.face .ov-a,
+.face .ov-b,
+.face-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.face-idle-happy {
+  animation: face-happy 3.4s ease-in-out infinite;
+}
+.face-idle-calm {
+  animation: face-calm 5.5s ease-in-out infinite;
+}
+.face-idle-neutral {
+  animation: face-neutral 6s ease-in-out infinite;
+}
+.face-idle-sad {
+  animation: face-sad 5.8s ease-in-out infinite;
+}
+.face-idle-anxious {
+  animation: face-anxious 2.8s ease-in-out infinite;
+}
+.face-idle-stressed {
+  animation: face-stressed 3.8s ease-in-out infinite;
+}
+.face-idle-overwhelmed .ov-a {
+  animation: face-overwhelmed-a 4.5s ease-in-out infinite;
+}
+.face-idle-overwhelmed .ov-b {
+  animation: face-overwhelmed-b 4.5s ease-in-out infinite;
+}
+.face-idle-tired {
+  animation: face-tired 6s ease-in-out infinite;
+}
+.face-idle-angry {
+  animation: face-angry 4.2s ease-in-out infinite;
+}
+.face-eyes {
+  animation: face-blink var(--blink) ease-in-out infinite;
+}
+.face-idle-happy .face-eyes {
+  --blink: 4.6s;
+}
+.face-idle-sad .face-eyes {
+  --blink: 6.4s;
+}
+.face-idle-anxious .face-eyes {
+  --blink: 3.3s;
+}
+.face-idle-overwhelmed .face-eyes {
+  --blink: 5.7s;
+}
+@keyframes face-happy {
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+@keyframes face-calm {
+  50% {
+    transform: scale(1.03) translateY(-3px);
+  }
+}
+@keyframes face-neutral {
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes face-sad {
+  50% {
+    transform: translateY(2.5px) scaleY(0.98);
+  }
+}
+@keyframes face-anxious {
+  25% {
+    transform: translateX(-1.5px);
+  }
+  75% {
+    transform: translateX(1.5px);
+  }
+}
+@keyframes face-stressed {
+  50% {
+    transform: scale(0.97, 1.02);
+  }
+}
+@keyframes face-overwhelmed-a {
+  50% {
+    transform: translate(2.5px, -2px);
+  }
+}
+@keyframes face-overwhelmed-b {
+  50% {
+    transform: translate(-2.5px, 2px);
+  }
+}
+@keyframes face-tired {
+  55% {
+    transform: translateY(3px) scale(1.02, 0.97);
+  }
+}
+@keyframes face-angry {
+  0%,
+  70%,
+  100% {
+    transform: scale(1, 1);
+  }
+  85% {
+    transform: scale(1.04, 0.96);
+  }
+}
+@keyframes face-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Gentle slow motion of decorative compositions (Home and Play cards), from Stitch home. */
+.orbit-spin {
+  animation: orbit-spin 22s linear infinite;
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+}
+.soft-pulse {
+  animation: soft-pulse 6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes soft-pulse {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.7;
+  }
+}
+
+/* Compact selector (ui/choice-menu.ts): floating sheet on mobile, anchored popover from 768 px. */
+.choice-menu::backdrop {
+  background: rgb(23 23 23 / 0.25);
+}
+.dark .choice-menu::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+@media (min-width: 768px) {
+  .choice-menu::backdrop,
+  .dark .choice-menu::backdrop {
+    background: transparent;
+  }
+}
