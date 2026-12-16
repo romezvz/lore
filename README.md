@@ -17,6 +17,7 @@ Project documentation (brief, decisions, Stitch references, QA suite) lives outs
   No scores, goals, timers, levels or rewards.
 - **Reflect:** Today, Self, Perspective, Gratitude, Curiosity in a compact selector (bottom sheet on mobile, popover from 768 px). One question at a time, never the same one twice in a row. No text fields, no history.
 - **Settings:** Appearance (System, Light, Dark), Language (English, Español, Català), Motion (System, Reduced), About (version, privacy, font licences). Every change applies at once and is the only thing stored.
+- **404:** unknown addresses show a page of their own (`noindex`) with a way home.
 - **PWA:** installable, works offline after the first visit.
 
 ## Stack
@@ -24,7 +25,7 @@ Project documentation (brief, decisions, Stitch references, QA suite) lives outs
 - Angular 22 standalone components with signals, zoneless, OnPush, client-side only. Lazy-loaded routes. `@angular/service-worker`.
 - Tailwind CSS 3.4 ([tailwind.config.js](tailwind.config.js)) with the `forms` plugin.
 - TypeScript strict with strict templates. Vitest unit tests (`ng test`, jsdom). Prettier. npm 11.
-- Cloudflare Workers static assets ([wrangler.jsonc](wrangler.jsonc)): SPA fallback, custom domain `lore.romezvz.com`. Caching and security headers in [public/_headers](public/_headers).
+- Cloudflare Workers static assets ([wrangler.jsonc](wrangler.jsonc)): SPA fallback, custom domain `lore.romezvz.com`. Caching and security headers in [public/_headers](public/_headers), the same file as in PROOF and AXIS.
 
 ## Structure
 
@@ -61,9 +62,9 @@ npm run deploy     # build and deploy to Cloudflare (needs `wrangler login`)
 ## Testing
 
 1. `npm run lint && npm test && npm run build` must pass.
-2. End-to-end: the Chrome suite (about 75 checks: routes, refresh, Feel, Play, Reflect, Settings, persistence, languages, privacy, motion, layout 320–1920 px, keyboard, console, network) lives in the NOX project folder (`03_TECHNICAL/QA`). Run it against a local build or production.
+2. End-to-end: the Chrome suite (76 checks: routes, refresh, Feel, Play, Reflect, Settings, persistence, languages, privacy, motion, layout 320–1920 px, keyboard, console, network) lives in the NOX project folder (`03_TECHNICAL/QA`). Run it against a local build or production.
 3. Manually: a real phone (touch in Orbit, Flow and Balance), a screen reader pass, and install as PWA.
 
 ## Deploy
 
-`npm run deploy` builds and runs `wrangler deploy`. The Worker `lore` serves `dist/lore/browser` with SPA fallback; the `lore.romezvz.com` custom domain (DNS record and certificate) is managed by the route in `wrangler.jsonc`. Production: https://lore.romezvz.com.
+A push to `main` deploys through Cloudflare Workers Builds (`npm run build`, then `npx wrangler deploy`, Node 24). `npm run deploy` does the same by hand. The Worker `lore` serves `dist/lore/browser` with SPA fallback; the `lore.romezvz.com` custom domain (DNS record and certificate) is managed by the route in `wrangler.jsonc`. Production: https://lore.romezvz.com.
