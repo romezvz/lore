@@ -8,7 +8,7 @@ Project documentation (brief, decisions, Stitch references, QA suite) lives outs
 
 ## Features
 
-- **Home:** Feel, Play and Reflect, plus a Settings button. No onboarding.
+- **Home:** Feel, Reflect and Play (in that order), plus a Settings button. No onboarding.
 - **Feel:** nine LORE Faces (Happy, Calm, Neutral, Sad, Anxious, Stressed, Overwhelmed, Tired, Angry) with idle animations and a reaction. Picking one shows a contextual question; *Another question* never repeats the one before; *All emotions* goes back to the grid. Nothing is kept: the choice is not in the URL or in storage.
 - **Play:** a selection screen leads to
   - **Orbit:** particles circling a centre; pointer, touch or arrow keys pull the field. Reset.
