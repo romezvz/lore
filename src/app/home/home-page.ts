@@ -8,8 +8,9 @@ import { Wordmark } from '../ui/wordmark';
 
 /**
  * Home (Stitch home_*): wordmark, discreet Settings button (straight to the Settings screen, final
- * audit fix 1), the welcome line and the three experiences. Mobile: stacked cards. Tablet: Feel
- * and Play side by side, Reflect across. Desktop: three columns.
+ * audit fix 1), the welcome line and the three experiences in the order Feel, Reflect, Play (Jose,
+ * 2026-12-16; Stitch had Play second). Mobile: stacked cards. Tablet: Feel and Reflect side by
+ * side, Play across. Desktop: three columns.
  */
 @Component({
   selector: 'app-home-page',
@@ -58,21 +59,10 @@ import { Wordmark } from '../ui/wordmark';
       </a>
 
       <a
-        routerLink="/play"
-        class="card card-tile group border border-transparent bg-surface-secondary hover:border-primary"
-      >
-        <div class="flex flex-col gap-1">
-          <span class="eyebrow text-muted">{{ t.names.play }}</span>
-          <h2 class="card-title">{{ t.home.play }}</h2>
-        </div>
-        <app-art name="play" class="card-art size-24 text-primary md:size-32 md:self-end" />
-      </a>
-
-      <a
         routerLink="/reflect"
-        class="card group min-h-[196px] flex-col bg-primary text-on-primary md:col-span-2 md:min-h-[230px] md:flex-row md:items-center lg:col-span-1 lg:min-h-[340px] lg:flex-col lg:items-stretch"
+        class="card group min-h-[196px] flex-col bg-primary text-on-primary md:min-h-[290px] lg:min-h-[340px]"
       >
-        <div class="flex items-start justify-between gap-4 md:max-w-[280px]">
+        <div class="flex items-start justify-between gap-4">
           <div class="flex flex-col gap-1">
             <span class="eyebrow opacity-75">{{ t.names.reflect }}</span>
             <h2 class="font-display text-headline-lg">{{ t.home.reflect }}</h2>
@@ -82,10 +72,18 @@ import { Wordmark } from '../ui/wordmark';
             class="size-5 opacity-80 transition-transform duration-state-change group-hover:translate-x-0.5 md:hidden"
           />
         </div>
-        <app-art
-          name="reflect"
-          class="h-16 w-full md:h-24 md:w-72 md:shrink-0 lg:w-52 lg:self-end"
-        />
+        <app-art name="reflect" class="h-16 w-full md:h-24 md:w-52 md:self-end" />
+      </a>
+
+      <a
+        routerLink="/play"
+        class="card group min-h-[144px] items-center border border-transparent bg-surface-secondary hover:border-primary md:col-span-2 md:min-h-[230px] lg:col-span-1 lg:min-h-[340px] lg:flex-col lg:items-stretch"
+      >
+        <div class="flex flex-col gap-1">
+          <span class="eyebrow text-muted">{{ t.names.play }}</span>
+          <h2 class="card-title">{{ t.home.play }}</h2>
+        </div>
+        <app-art name="play" class="card-art size-24 text-primary md:size-32 lg:self-end" />
       </a>
     </nav>
   `,
