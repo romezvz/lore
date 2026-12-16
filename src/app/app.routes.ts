@@ -43,5 +43,9 @@ export const routes: Routes = [
     title: 'settings' satisfies TitleKey,
     loadComponent: () => import('./settings/settings-page').then((m) => m.SettingsPage),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    title: 'notFound' satisfies TitleKey,
+    loadComponent: () => import('./not-found/not-found-page').then((m) => m.NotFoundPage),
+  },
 ];

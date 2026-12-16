@@ -34,6 +34,7 @@ const en = {
     balance: 'Balance — LORE',
     reflect: 'Reflect — LORE',
     settings: 'Settings — LORE',
+    notFound: 'Page not found — LORE',
   },
   common: {
     skip: 'Skip to content',
@@ -43,6 +44,11 @@ const en = {
     anotherQuestion: 'Another question',
     reset: 'Reset',
     clear: 'Clear',
+  },
+  notFound: {
+    title: 'Page not found',
+    text: 'This address doesn’t exist. Your little space is one tap away.',
+    back: 'Back home',
   },
   home: {
     feel: 'How are you feeling?',
@@ -146,6 +152,7 @@ const es: Dictionary = {
     balance: 'Balance — LORE',
     reflect: 'Reflect — LORE',
     settings: 'Ajustes — LORE',
+    notFound: 'Página no encontrada — LORE',
   },
   common: {
     skip: 'Saltar al contenido',
@@ -155,6 +162,11 @@ const es: Dictionary = {
     anotherQuestion: 'Otra pregunta',
     reset: 'Reiniciar',
     clear: 'Borrar',
+  },
+  notFound: {
+    title: 'Página no encontrada',
+    text: 'Esta dirección no existe. Tu pequeño espacio está a un toque.',
+    back: 'Volver al inicio',
   },
   home: {
     feel: '¿Cómo te sientes?',
@@ -256,6 +268,7 @@ const ca: Dictionary = {
     balance: 'Balance — LORE',
     reflect: 'Reflect — LORE',
     settings: 'Configuració — LORE',
+    notFound: 'Pàgina no trobada — LORE',
   },
   common: {
     skip: 'Salta al contingut',
@@ -265,6 +278,11 @@ const ca: Dictionary = {
     anotherQuestion: 'Una altra pregunta',
     reset: 'Reinicia',
     clear: 'Esborra',
+  },
+  notFound: {
+    title: 'Pàgina no trobada',
+    text: 'Aquesta adreça no existeix. El teu petit espai és a un toc.',
+    back: 'Torna a l’inici',
   },
   home: {
     feel: 'Com et sents?',

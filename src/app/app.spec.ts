@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -11,5 +12,15 @@ describe('App', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('button')?.textContent).toContain('Skip to content');
     expect(root.querySelector('router-outlet')).not.toBeNull();
+  });
+
+  it('keeps unknown URLs and shows the 404 page with a way home', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/missing');
+    const root: HTMLElement = harness.routeNativeElement!;
+    expect(TestBed.inject(Router).url).toBe('/missing');
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Page not found');
+    expect(root.querySelector('a.btn-primary')?.getAttribute('href')).toBe('/');
   });
 });
