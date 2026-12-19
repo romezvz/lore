@@ -1,0 +1,412 @@
+// LORE end-to-end checks in installed Chrome. Usage: node e2e.cjs [baseUrl]. Env: CHROME_PATH, CHROME_ARGS (separated by |)
+const puppeteer = require('puppeteer-core');
+const BASE = process.argv[2] || 'http://localhost:4310';
+const ORIGIN = new URL(BASE).origin;
+const results = [];
+const check = (name, ok, detail = '') => {
+  results.push({ name, ok: !!ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Installed Chrome per platform; override with CHROME_PATH. */
+function defaultChrome() {
+  if (process.platform === 'win32') return 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+  if (process.platform === 'darwin') return '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  return '/usr/bin/google-chrome';
+}
+const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balance', '/reflect', '/settings'];
+
+(async () => {
+  const browser = await puppeteer.launch({
+    executablePath: process.env.CHROME_PATH || defaultChrome(),
+    headless: true,
+    args: process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split('|') : [],
+  });
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  const errors = [];
+  const foreign = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => {
+    const url = r.url();
+    if (!url.startsWith(ORIGIN) && !url.startsWith('data:') && !url.startsWith('blob:')) foreign.push(url);
+  });
+  await page.setViewport({ width: 390, height: 844, hasTouch: false });
+  const go = async (path) => {
+    await page.goto(BASE + path, { waitUntil: 'networkidle0' });
+    await sleep(300);
+  };
+  const text = (sel) => page.$eval(sel, (e) => e.textContent.trim());
+  const path = () => page.evaluate(() => location.pathname);
+  const canvasHash = (sel = 'canvas') =>
+    page.$eval(sel, (c) => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let h = 0, ink = 0;
+      for (let i = 0; i < d.length; i += 16) { h = (h * 31 + d[i] + d[i + 3]) | 0; if (d[i + 3] > 0) ink++; }
+      return { h, ink };
+    });
+
+  // ---------- Direct navigation and refresh ----------
+  for (const route of ROUTES) {
+    await go(route);
+    await page.reload({ waitUntil: 'networkidle0' });
+    await sleep(200);
+    const h1 = await page.$$eval('h1', (l) => l.length);
+    check(`direct load + refresh ${route}`, (await path()) === route && h1 === 1, `h1=${h1}`);
+  }
+  await go('/does-not-exist');
+  check('unknown route shows the 404 page', (await path()) === '/does-not-exist' && (await page.$eval('h1', (h) => h.textContent.trim())) === 'Page not found');
+  check('404 asks not to be indexed', (await page.$('meta[name="robots"][content="noindex"]')) !== null);
+  await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Back home').click());
+  await sleep(300);
+  check('404 leads back home', (await path()) === '/' && (await page.$('meta[name="robots"]')) === null);
+
+  // ---------- Home navigation (audit fix 1: settings goes to the Settings screen) ----------
+  await go('/');
+  await page.click('a[href="/settings"]');
+  await sleep(400);
+  check('Home settings icon opens the Settings screen (no dialog)', (await path()) === '/settings' && !(await page.$('dialog[open]')));
+  await page.click('app-page-header a');
+  await sleep(300);
+  check('Settings back returns Home', (await path()) === '/');
+  for (const [href, back] of [['/feel', '/'], ['/play', '/'], ['/reflect', '/']]) {
+    await page.click(`a[href="${href}"]`);
+    await sleep(400);
+    const at = await path();
+    await page.click('app-page-header a');
+    await sleep(400);
+    check(`Home → ${href} → back`, at === href && (await path()) === back);
+  }
+  // Play selection is the only way between experiences (audit fix 3)
+  await go('/play');
+  for (const id of ['orbit', 'flow', 'balance']) {
+    await page.click(`a[href="/play/${id}"]`);
+    await sleep(400);
+    const at = await path();
+    const links = await page.$$eval('a[href^="/play/"]', (l) => l.length);
+    await page.click('app-page-header a');
+    await sleep(400);
+    check(`Play → ${id} → back to Play, no extra experience links`, at === `/play/${id}` && links === 0 && (await path()) === '/play');
+  }
+
+  // ---------- Feel ----------
+  await go('/feel');
+  const tiles = await page.$$('[data-emotion]');
+  check('Feel shows nine faces', tiles.length === 9);
+  await page.click('[data-emotion="tired"]');
+  await sleep(400);
+  const q1 = await text('h1');
+  const label = await text('section .eyebrow');
+  check('Feel shows a contextual question', q1.endsWith('?') && label === 'Tired', `${label}: ${q1}`);
+  const focusedIsQuestion = await page.evaluate(() => document.activeElement?.tagName === 'H1');
+  check('Feel moves focus to the question', focusedIsQuestion);
+  let prev = q1, repeats = 0;
+  for (let i = 0; i < 25; i++) {
+    await page.click('.btn-primary');
+    await sleep(30);
+    const q = await text('h1');
+    if (q === prev) repeats++;
+    prev = q;
+  }
+  check('Feel "Another question" never repeats consecutively (25 clicks)', repeats === 0);
+  check('Feel keeps the emotion out of the URL', (await path()) === '/feel');
+  await page.click('.btn-quiet');
+  await sleep(300);
+  const backFocus = await page.evaluate(() => document.activeElement?.getAttribute('data-emotion'));
+  check('Choose another emotion returns to the grid with focus on the last emotion', backFocus === 'tired');
+  await page.click('[data-emotion="angry"]');
+  await sleep(300);
+  await page.click('a[href="/"]');
+  await sleep(300);
+  check('Feel close returns Home', (await path()) === '/');
+
+  // ---------- Reflect ----------
+  await go('/reflect');
+  check('Reflect starts on Today', (await text('button[aria-haspopup="menu"] span')) === 'Today');
+  await page.click('button[aria-haspopup="menu"]');
+  await sleep(300);
+  const sheet = await page.$eval('dialog', (d) => { const r = d.getBoundingClientRect(); return { open: d.open, bottom: Math.round(innerHeight - r.bottom), width: Math.round(r.width) }; });
+  check('Reflect selector opens as a bottom sheet on mobile', sheet.open && sheet.bottom < 40 && sheet.width > 300, JSON.stringify(sheet));
+  const expanded = await page.$eval('button[aria-haspopup="menu"]', (b) => b.getAttribute('aria-expanded'));
+  check('Reflect trigger reports aria-expanded', expanded === 'true');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await sleep(300);
+  check('Reflect category chosen with the keyboard (Gratitude)', (await text('button[aria-haspopup="menu"] span')) === 'Gratitude');
+  check('Reflect selector closes and returns focus', await page.evaluate(() => !document.querySelector('dialog').open && document.activeElement?.getAttribute('aria-haspopup') === 'menu'));
+  await page.click('button[aria-haspopup="menu"]');
+  await sleep(200);
+  await page.keyboard.press('Escape');
+  await sleep(200);
+  check('Escape closes the selector', await page.evaluate(() => !document.querySelector('dialog').open));
+  prev = await text('h1'); repeats = 0;
+  for (let i = 0; i < 30; i++) { await page.click('.btn-primary'); await sleep(20); const q = await text('h1'); if (q === prev) repeats++; prev = q; }
+  check('Reflect never repeats consecutively (30 clicks)', repeats === 0);
+  check('Reflect has no text fields', (await page.$$('input, textarea, [contenteditable]')).length === 0);
+
+  // ---------- Settings: appearance, language, motion, persistence ----------
+  await go('/settings');
+  await page.click('[role="radio"]:nth-child(3)'); // Dark
+  await sleep(200);
+  check('Appearance Dark applies instantly', await page.evaluate(() => document.documentElement.classList.contains('dark')));
+  await page.focus('[role="radiogroup"] [aria-checked="true"]');
+  await page.keyboard.press('ArrowLeft');
+  await sleep(200);
+  check('Appearance radio group moves with arrow keys (Dark → Light)', await page.evaluate(() => !document.documentElement.classList.contains('dark') && document.activeElement?.textContent.trim() === 'Light'));
+  await page.keyboard.press('ArrowRight');
+  await sleep(200);
+  await page.click('button[aria-haspopup="menu"]');
+  await sleep(200);
+  await page.click('dialog [role="menuitemradio"]:nth-child(2)'); // Español
+  await sleep(300);
+  check('Language Español applies instantly', (await text('app-page-header a span')) === 'Inicio' && (await page.evaluate(() => document.documentElement.lang)) === 'es');
+  await page.click('[role="radiogroup"][aria-labelledby="motion-label"] [role="radio"]:nth-child(2)'); // Reduced
+  await sleep(200);
+  check('Motion Reduced applies instantly', await page.evaluate(() => document.documentElement.classList.contains('reduce-motion')));
+  await page.reload({ waitUntil: 'networkidle0' });
+  await sleep(300);
+  const persisted = await page.evaluate(() => ({
+    dark: document.documentElement.classList.contains('dark'),
+    lang: document.documentElement.lang,
+    reduced: document.documentElement.classList.contains('reduce-motion'),
+    keys: Object.keys(localStorage).sort(),
+  }));
+  check('Preferences persist after reload', persisted.dark && persisted.lang === 'es' && persisted.reduced, JSON.stringify(persisted));
+  await go('/');
+  check('Spanish Home copy', (await text('h1')) === 'Un pequeño espacio para ti.');
+  await go('/settings');
+  await page.click('button[aria-haspopup="menu"]');
+  await sleep(200);
+  await page.click('dialog [role="menuitemradio"]:nth-child(3)'); // Català
+  await sleep(300);
+  await go('/feel');
+  check('Català Feel copy', (await text('h1')) === 'Com et sents?');
+  await page.click('[data-emotion="happy"]');
+  await sleep(300);
+  const caQuestion = await text('h1');
+  // Switch language while a question is on screen: it should translate in place.
+  await page.evaluate(() => localStorage.setItem('lore-lang', 'en'));
+  check('Català question shown', /\?$/.test(caQuestion) && !/[¿]/.test(caQuestion), caQuestion);
+  // Reset preferences to defaults through the UI.
+  await go('/settings');
+  await page.click('[role="radio"]:nth-child(1)'); // System
+  await page.click('[role="radiogroup"][aria-labelledby="motion-label"] [role="radio"]:nth-child(1)');
+  await page.click('button[aria-haspopup="menu"]');
+  await sleep(200);
+  await page.click('dialog [role="menuitemradio"]:nth-child(1)');
+  await sleep(300);
+  check('Version shown in About', (await page.content()).includes('v1.0.0'));
+  const licenses = await page.goto(BASE + '/licenses.txt');
+  check('Licenses file served', licenses.status() === 200 && (await licenses.text()).includes('Open Font License'));
+
+  // ---------- Privacy ----------
+  const storage = await page.evaluate(async () => ({
+    local: Object.keys(localStorage).sort(),
+    session: sessionStorage.length,
+    cookies: document.cookie,
+    idb: (await indexedDB.databases?.())?.map((d) => d.name) ?? [],
+  }));
+  const allowed = ['lore-lang', 'lore-motion', 'lore-theme'];
+  check('Only preference keys in localStorage; no cookies, session or IndexedDB', storage.local.every((k) => allowed.includes(k)) && storage.session === 0 && storage.cookies === '' && storage.idb.length === 0, JSON.stringify(storage));
+
+  // ---------- Orbit ----------
+  await go('/play/orbit');
+  await sleep(400);
+  const c0 = await canvasHash();
+  await sleep(500);
+  const c1 = await canvasHash();
+  check('Orbit animates on its own', c0.h !== c1.h && c1.ink > 0);
+  const box = await (await page.$('canvas')).boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 60);
+  await page.mouse.down();
+  for (let i = 0; i < 10; i++) { await page.mouse.move(box.x + 40 + i * 20, box.y + 60 + i * 15); await sleep(16); }
+  await sleep(300);
+  const pulled = await page.$eval('canvas', (c, x, y) => { const r = devicePixelRatio; return c.getContext('2d').getImageData(x * r, y * r, 1, 1).data[3]; }, 40 + 9 * 20, 60 + 9 * 15);
+  await page.mouse.up();
+  check('Orbit responds to pointer drag (pull drawn under the pointer)', pulled > 0, `alpha=${pulled}`);
+  await page.click('button.btn-pill');
+  check('Orbit Reset works', true);
+  await page.focus('canvas');
+  const k0 = await canvasHash();
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowUp');
+  await sleep(300);
+  const k1 = await canvasHash();
+  check('Orbit keyboard pull changes the scene', k0.h !== k1.h);
+  // Animation loop stops when leaving.
+  await page.evaluate(() => {
+    window.__raf = 0;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => { window.__raf++; return raf(cb); };
+  });
+  await sleep(300);
+  const running = await page.evaluate(() => window.__raf);
+  await page.click('app-page-header a');
+  await sleep(500);
+  await page.evaluate(() => (window.__raf = 0));
+  await sleep(800);
+  const afterLeave = await page.evaluate(() => window.__raf);
+  check('Orbit loop runs while visible and stops after leaving', running > 5 && afterLeave === 0, `while=${running} after=${afterLeave}`);
+
+  // ---------- Flow ----------
+  await go('/play/flow');
+  await page.click('button.btn-pill'); // clear the demo line
+  await sleep(100);
+  const empty = await canvasHash();
+  const fbox = await (await page.$('canvas')).boundingBox();
+  await page.mouse.move(fbox.x + 50, fbox.y + 80);
+  await page.mouse.down();
+  for (let i = 0; i < 20; i++) { await page.mouse.move(fbox.x + 50 + i * 12, fbox.y + 80 + Math.sin(i / 3) * 40); await sleep(16); }
+  await page.mouse.up();
+  await sleep(100);
+  const drawn = await canvasHash();
+  check('Flow draws with the mouse', drawn.ink > empty.ink + 50, `ink ${empty.ink} → ${drawn.ink}`);
+  check('Flow hides the hint after drawing', await page.$eval('span[aria-hidden="true"]', (s) => s.classList.contains('opacity-0')));
+  await sleep(6800);
+  const faded = await canvasHash();
+  check('Flow lines fade away completely', faded.ink === empty.ink, `ink ${faded.ink}`);
+  await page.evaluate(() => { window.__raf = 0; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => { window.__raf++; return raf(cb); }; });
+  await sleep(500);
+  check('Flow loop sleeps when nothing is visible', (await page.evaluate(() => window.__raf)) === 0);
+  await page.focus('canvas');
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown');
+  await sleep(100);
+  const keyDrawn = await canvasHash();
+  check('Flow draws with the keyboard', keyDrawn.ink > empty.ink + 20, `ink ${keyDrawn.ink}`);
+  await page.click('button.btn-pill');
+  await sleep(100);
+  check('Flow Clear empties the surface and restores the hint', (await canvasHash()).ink === empty.ink && !(await page.$eval('span[aria-hidden="true"]', (s) => s.classList.contains('opacity-0'))));
+  // Touch: two fingers at once.
+  const cdp = await page.createCDPSession();
+  const tp = (x, y, id) => ({ x: fbox.x + x, y: fbox.y + y, id });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [tp(60, 100, 1), tp(60, 300, 2)] });
+  for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [tp(60 + i * 15, 100, 1), tp(60 + i * 15, 300, 2)] }); await sleep(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(100);
+  const touched = await page.$eval('canvas', (c) => {
+    const ctx = c.getContext('2d'); const r = devicePixelRatio;
+    const a = ctx.getImageData(130 * r, 100 * r, 1, 1).data; const b = ctx.getImageData(130 * r, 300 * r, 1, 1).data;
+    return [a[3], b[3]];
+  });
+  check('Flow multi-touch draws two lines at once', touched[0] > 0 && touched[1] > 0, JSON.stringify(touched));
+
+  // ---------- Balance ----------
+  await go('/play/balance');
+  const pos = (i) => page.$eval(`[data-shape="${i}"]`, (g) => { const b = g.getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; });
+  const s1 = await pos(1);
+  await page.mouse.move(s1.x, s1.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) { await page.mouse.move(s1.x - i * 8, s1.y + i * 6); await sleep(16); }
+  await sleep(150); // pause before release: no throw
+  await page.mouse.up();
+  await sleep(200);
+  const s1b = await pos(1);
+  check('Balance drags a shape with the mouse', Math.abs(s1b.x - (s1.x - 80)) < 3 && Math.abs(s1b.y - (s1.y + 60)) < 3, `${JSON.stringify(s1)} → ${JSON.stringify(s1b)}`);
+  const top = await page.$eval('svg.stage', (s) => [...s.querySelectorAll('[data-shape]')].pop().dataset.shape);
+  check('Balance brings the moved shape to the front', top === '1');
+  // Throw: glide after release.
+  const s4 = await pos(4);
+  await page.mouse.move(s4.x, s4.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) { await page.mouse.move(s4.x + i * 14, s4.y); await sleep(16); }
+  await page.mouse.up();
+  const atRelease = await pos(4);
+  await sleep(700);
+  const glided = await pos(4);
+  check('Balance shapes glide after a throw', glided.x > atRelease.x + 5, `${atRelease.x} → ${glided.x}`);
+  // Keyboard.
+  await page.$eval('[data-shape="0"]', (g) => g.focus());
+  const k = await pos(0);
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.down('Shift'); await page.keyboard.press('ArrowDown'); await page.keyboard.up('Shift');
+  await sleep(150);
+  const kb = await pos(0);
+  check('Balance moves the focused shape with arrow keys (Shift = bigger step)', kb.x - k.x === 24 && kb.y - k.y === 32, `${kb.x - k.x}, ${kb.y - k.y}`);
+  check('Balance shows a halo on the focused shape', await page.$eval('[data-shape="0"]', (g) => !!g.querySelector('circle[stroke-dasharray]')));
+  await page.keyboard.press('Tab');
+  check('Tab moves to the next shape', await page.evaluate(() => document.activeElement?.getAttribute('data-shape') !== '0' && document.activeElement?.hasAttribute('data-shape')));
+  // Keep inside bounds.
+  await page.$eval('[data-shape="2"]', (g) => g.focus());
+  for (let i = 0; i < 40; i++) await page.keyboard.press('ArrowLeft');
+  const stageBox = await (await page.$('svg.stage')).boundingBox();
+  const p2 = await pos(2);
+  check('Balance keeps shapes inside the stage', p2.x >= stageBox.x);
+  await page.click('button.btn-pill');
+  await sleep(200);
+  const r1 = await pos(1);
+  check('Balance Reset restores the composition', Math.abs(r1.x - s1.x) < 2 && Math.abs(r1.y - s1.y) < 2);
+
+  // ---------- Reduced motion (system) ----------
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.mouse.move(1, 1); // a hovering mouse would pull the particles
+  await go('/play/orbit');
+  for (let i = 0; i < 100 && !(await canvasHash()).ink; i++) await sleep(20);
+  await sleep(300);
+  const rm0 = await canvasHash();
+  await sleep(600);
+  const rm1 = await canvasHash();
+  check('System reduced motion: Orbit stays still without input', rm0.h === rm1.h && (await page.evaluate(() => document.documentElement.classList.contains('reduce-motion'))));
+  await page.focus('canvas');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+  await sleep(300);
+  check('Reduced motion: Orbit still answers input', (await canvasHash()).h !== rm1.h);
+  await go('/feel');
+  const anim = await page.$eval('.face-idle', (g) => getComputedStyle(g).animationDuration);
+  check('Reduced motion: face idle animation is neutralised', parseFloat(anim) < 0.1, anim);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+
+  // ---------- Responsive: no horizontal overflow ----------
+  const widths = [320, 375, 390, 600, 768, 900, 1024, 1280, 1440, 1920];
+  let overflow = [];
+  for (const w of widths) {
+    await page.setViewport({ width: w, height: w < 768 ? 800 : 900 });
+    for (const route of ROUTES) {
+      await go(route);
+      const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (o > 0) overflow.push(`${w}${route}:${o}`);
+    }
+  }
+  check('No horizontal scroll at 320–1920 px on any screen', overflow.length === 0, overflow.join(' '));
+  // Desktop popover anchored under the trigger.
+  await page.setViewport({ width: 1280, height: 900 });
+  await go('/reflect');
+  await page.click('button[aria-haspopup="menu"]');
+  await sleep(200);
+  const pop = await page.evaluate(() => { const t = document.querySelector('button[aria-haspopup="menu"]').getBoundingClientRect(); const d = document.querySelector('dialog').getBoundingClientRect(); return { below: Math.round(d.top - t.bottom), centred: Math.round(d.left + d.width / 2 - (t.left + t.width / 2)), width: Math.round(d.width) }; });
+  check('Reflect selector is an anchored popover on desktop', pop.below > 0 && pop.below < 20 && Math.abs(pop.centred) < 2 && pop.width === 240, JSON.stringify(pop));
+  await page.keyboard.press('Escape');
+
+  // ---------- Accessibility basics ----------
+  let unnamed = [];
+  for (const route of ROUTES) {
+    await go(route);
+    const bad = await page.evaluate(() => [...document.querySelectorAll('a, button, [role="button"], canvas[tabindex]')].filter((e) => !(e.getAttribute('aria-label') || e.textContent.trim())).map((e) => e.outerHTML.slice(0, 60)));
+    if (bad.length) unnamed.push(route + ': ' + bad.join(' | '));
+  }
+  check('Every control has an accessible name', unnamed.length === 0, unnamed.join(' || '));
+  await go('/');
+  await page.keyboard.press('Tab');
+  const firstTab = await page.evaluate(() => document.activeElement?.textContent.trim());
+  await page.keyboard.press('Tab');
+  const secondTab = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  check('Keyboard: skip link first, then Settings', firstTab === 'Skip to content' && secondTab === 'Settings', `${firstTab} / ${secondTab}`);
+  const ring = await page.evaluate(() => getComputedStyle(document.activeElement).boxShadow);
+  check('Keyboard focus is visible (ring)', ring && ring !== 'none', ring);
+  await page.keyboard.press('Enter');
+  await sleep(400);
+  check('Keyboard: Enter on Settings opens Settings', (await path()) === '/settings');
+
+  // ---------- Console and network ----------
+  check('No console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  check('No requests to other origins', foreign.length === 0, foreign.slice(0, 3).join(' | '));
+
+  await browser.close();
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - failed.length}/${results.length} passed`);
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

@@ -1,0 +1,12 @@
+{
+  "name": "lore-e2e",
+  "private": true,
+  "description": "End-to-end checks for LORE in an installed Chrome.",
+  "scripts": {
+    "serve": "node serve.cjs ../dist/lore/browser 4310 spa",
+    "e2e": "node e2e.cjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.2.0"
+  }
+}

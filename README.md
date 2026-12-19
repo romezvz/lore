@@ -1,70 +1,111 @@
-# LORE
+<p align="center">
+  <a href="https://lore.romezvz.com"><img src="public/og-image.png" alt="lore. — A little space for yourself. Feel more. Do less." width="100%"></a>
+</p>
 
-**lore.** — A little space for yourself. Feel more. Do less.
+<p align="center">
+  <strong>A little space for yourself.</strong><br>
+  <a href="https://lore.romezvz.com">lore.romezvz.com</a>
+</p>
 
-A small, calm web app and PWA with three spaces: **Feel** (name how you feel and get a gentle question), **Play** (three quiet experiences with no goals) and **Reflect** (one question to think about). Not a productivity, journaling, tracking or meditation app. No account, no backend, no tracking: nothing you feel is ever stored.
+LORE is a small, calm web app with three spaces: **Feel** (name how you feel and get a gentle question), **Reflect** (one question to think about) and **Play** (three quiet experiences with no goals). It is not a productivity, journaling, tracking or meditation app. No account, no backend, no tracking: nothing you feel is ever stored.
 
-Project documentation (brief, decisions, Stitch references, QA suite) lives outside this repository, in the NOX project folder.
+<p align="center">
+  <img src="docs/screenshots/desktop.png" alt="LORE home on desktop with Feel, Reflect and Play" width="600">
+  <img src="docs/screenshots/mobile.png" alt="LORE Feel screen on a phone with nine faces" width="173">
+</p>
 
 ## Features
 
-- **Home:** Feel, Reflect and Play (in that order), plus a Settings button. No onboarding.
-- **Feel:** nine LORE Faces (Happy, Calm, Neutral, Sad, Anxious, Stressed, Overwhelmed, Tired, Angry) with idle animations and a reaction. Picking one shows a contextual question; *Another question* never repeats the one before; *All emotions* goes back to the grid. Nothing is kept: the choice is not in the URL or in storage.
-- **Play:** a selection screen leads to
-  - **Orbit:** particles circling a centre; pointer, touch or arrow keys pull the field. Reset.
-  - **Flow:** free drawing with strokes that fade in about six seconds. Mouse, multi-touch or arrow keys (a keyboard pen). Clear.
-  - **Balance:** six shapes to drag and overlap, with gentle inertia. Tab to a shape, arrow keys move it. Reset.
-  No scores, goals, timers, levels or rewards.
-- **Reflect:** Today, Self, Perspective, Gratitude, Curiosity in a compact selector (bottom sheet on mobile, popover from 768 px). One question at a time, never the same one twice in a row. No text fields, no history.
-- **Settings:** Appearance (System, Light, Dark), Language (English, Español, Català), Motion (System, Reduced), About (version, privacy, font licences). Every change applies at once and is the only thing stored.
-- **404:** unknown addresses show a page of their own (`noindex`) with a way home.
-- **PWA:** installable, works offline after the first visit.
+- **Feel:** nine LORE Faces (Happy, Calm, Neutral, Sad, Anxious, Stressed, Overwhelmed, Tired, Angry), each with its own idle animation. Picking one shows a contextual question; *Another question* never repeats the one before.
+- **Reflect:** five themes (Today, Self, Perspective, Gratitude, Curiosity), one question at a time. No text fields, no history.
+- **Play:** three experiences with no scores, goals, timers or rewards.
+  - **Orbit:** particles circling a centre that you pull with the pointer, touch or arrow keys.
+  - **Flow:** free drawing with strokes that fade after a few seconds.
+  - **Balance:** six shapes to drag and overlap, with gentle inertia.
+- **Settings:** appearance, language (English, Spanish, Catalan) and motion. These are the only things LORE stores.
+- **PWA:** installable, and works offline after the first visit.
+
+## Privacy
+
+LORE is built so that it cannot know how you feel. The emotion you pick is not in the URL, not in storage and not sent anywhere. Only three preferences reach `localStorage` (`lore-theme`, `lore-lang`, `lore-motion`). There are no cookies, no analytics and no third-party requests: fonts are self-hosted. A unit test ([`privacy.spec.ts`](src/app/privacy.spec.ts)) and the end-to-end suite check it, and because the code is open you can check it too.
+
+## Design and technical decisions
+
+- **Copy lives apart from components.** All text is in [`src/app/content/`](src/app/content/): a typed dictionary per language (a missing translation is a build error), 10 questions per emotion and 12 per Reflect theme. A test keeps the wording gentle and non-clinical.
+- **Pure models for Play.** Each experience has a model with no Angular in it, stepped at a fixed 1/60 s and unit-tested, plus a thin page that draws it on a canvas.
+- **Animation that sleeps.** One `requestAnimationFrame` loop idles when nothing moves and stops when the page is hidden or left.
+- **Keyboard alternatives everywhere.** Arrow keys pull Orbit, draw in Flow and move Balance shapes; Tab reaches every shape.
+- **Reduced motion is real.** The Reduced setting, or the system preference, freezes the Face idles and Orbit's rotation and removes Balance inertia.
+- **Native dialogs.** Selectors use `<dialog>`: a bottom sheet on mobile, an anchored popover from 768 px.
 
 ## Stack
 
-- Angular 22 standalone components with signals, zoneless, OnPush, client-side only. Lazy-loaded routes. `@angular/service-worker`.
-- Tailwind CSS 3.4 ([tailwind.config.js](tailwind.config.js)) with the `forms` plugin.
-- TypeScript strict with strict templates. Vitest unit tests (`ng test`, jsdom). Prettier. npm 11.
-- Cloudflare Workers static assets ([wrangler.jsonc](wrangler.jsonc)): SPA fallback, custom domain `lore.romezvz.com`. Caching and security headers in [public/_headers](public/_headers), the same file as in PROOF and AXIS.
+- [Angular 22](https://angular.dev): standalone components, signals, zoneless, OnPush, client-side only, lazy-loaded routes, `@angular/service-worker`.
+- TypeScript in strict mode with strict templates.
+- [Tailwind CSS 3.4](https://tailwindcss.com) with design tokens as CSS variables for the light and dark themes.
+- Canvas 2D for the Play experiences.
+- [Vitest](https://vitest.dev) unit tests, [Prettier](https://prettier.io), and a [Puppeteer](https://pptr.dev) end-to-end suite.
+- Hosted as static assets on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/).
 
-## Structure
+## Getting started
 
-- [src/styles.css](src/styles.css): **design tokens** (RGB channels in CSS variables, `:root` light and `.dark`), mapped by Tailwind to `background`, `surface`, `surface-secondary`, `primary`, `on-primary`, `on-surface`, `muted`, `border`. Shared classes: `btn-primary`, `btn-pill`, `btn-quiet`, `icon-btn`, `eyebrow`, `page`, `stage`, `focus-ring`, the Face animations and `.reduce-motion`.
-- [src/fonts.css](src/fonts.css): Plus Jakarta Sans (display), Instrument Sans (UI), Spline Sans Mono (labels), self-hosted variable woff2, OFL.
-- [src/app/content/](src/app/content/): **all copy**, separate from components. `ui.ts` (typed `Dictionary` for `en`, `es`, `ca`; a missing key is a build error), `feel-questions.ts` (10 per emotion), `reflect-questions.ts` (12 per category), `emotions.ts` (ids and order).
-- [src/app/core/](src/app/core/): `storage.ts` (`lore-*` preference keys only), `theme.service.ts`, `language.service.ts`, `motion.service.ts`, `title-strategy.ts`, `deck.ts` (shuffled rounds, no consecutive repeat), `animation-loop.ts` (rAF that sleeps when idle and stops when hidden or destroyed), `version.ts`.
-- [src/app/ui/](src/app/ui/): `face.ts` (the nine Faces), `choice-menu.ts` (native `<dialog>`: sheet on mobile, anchored popover from 768 px), `page-header.ts`, `wordmark.ts`, `icon.ts`, `art.ts`.
-- [src/app/play/](src/app/play/): `play-shell.ts`, `canvas-surface.ts` (DPR, resize, theme ink) and one folder per experience. Each has a **pure model** (`*-model.ts`, no Angular, unit-tested, fixed 1/60 s steps) and a page.
-- [src/app/home](src/app/home/), [feel](src/app/feel/), [reflect](src/app/reflect/), [settings](src/app/settings/): one page each.
+Requirements: Node.js 24 (see [`.nvmrc`](.nvmrc)) and npm 11.
 
-## Conventions
-
-- **Theme / language / motion:** `dark` and `reduce-motion` classes on `<html>`, `lang` attribute. Stored in `lore-theme`, `lore-lang`, `lore-motion`; an inline script in `index.html` applies them before first paint.
-- **Privacy:** only those three keys ever reach `localStorage`. No cookies, no third-party requests, no analytics. `privacy.spec.ts` and the E2E suite check it.
-- **Copy:** English is primary. Experience names (Feel, Play, Reflect, Orbit, Flow, Balance) stay in English in every language. Wording is gentle and non-clinical (`content.spec.ts` checks for clinical terms).
-- **Colour:** `muted` is #666666 on light (≥ 4.98:1 on every light surface, AA) and #A3A3A3 on dark.
-- **Motion:** animations stop when the page is hidden or left; `Reduced` (or the system setting) freezes Face idles and Orbit's rotation, and drops Balance inertia.
-- **Accessibility:** skip link, one `h1` per page, named controls, visible focus ring, radio groups with arrow keys, keyboard alternatives in every Play experience, polite live regions for questions.
+```bash
+git clone https://github.com/romezvz/lore.git
+cd lore
+npm ci
+npm start          # http://localhost:4200
+```
 
 ## Commands
 
 ```bash
 npm start          # dev server at http://localhost:4200
-npm run start:lan  # same, reachable from a phone on the local network
+npm run start:lan  # same, reachable from a phone on your network
 npm run build      # production build in dist/lore/browser (with service worker)
-npm test           # unit tests (Vitest), single run
-npm run lint       # Prettier check + strict typecheck of app and specs
-npm run format     # Prettier over src
-npm run preview    # production build served by wrangler (http://localhost:8787)
-npm run deploy     # build and deploy to Cloudflare (needs `wrangler login`)
+npm test           # unit tests, single run
+npm run lint       # Prettier check + strict type check of app and specs
+npm run format     # format src with Prettier
+npm run preview    # production build served by Wrangler at http://localhost:8787
 ```
 
-## Testing
+## Project structure
 
-1. `npm run lint && npm test && npm run build` must pass.
-2. End-to-end: the Chrome suite (76 checks: routes, refresh, Feel, Play, Reflect, Settings, persistence, languages, privacy, motion, layout 320–1920 px, keyboard, console, network) lives in the NOX project folder (`03_TECHNICAL/QA`). Run it against a local build or production.
-3. Manually: a real phone (touch in Orbit, Flow and Balance), a screen reader pass, and install as PWA.
+```text
+src/
+├── styles.css            # design tokens (light and dark), shared classes, Face animations
+├── fonts.css             # self-hosted Plus Jakarta Sans, Instrument Sans, Spline Sans Mono
+└── app/
+    ├── content/          # all copy: UI dictionaries, Feel and Reflect questions, emotions
+    ├── core/             # storage, theme, language, motion, question deck, animation loop
+    ├── ui/               # Faces, choice menu, page header, wordmark, icons
+    ├── play/             # canvas surface + Orbit, Flow and Balance (model + page each)
+    └── home/  feel/  reflect/  settings/
+public/_headers           # security and caching headers for Cloudflare
+e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
+```
 
-## Deploy
+## Quality
 
-A push to `main` deploys through Cloudflare Workers Builds (`npm run build`, then `npx wrangler deploy`, Node 24). `npm run deploy` does the same by hand. The Worker `lore` serves `dist/lore/browser` with SPA fallback; the `lore.romezvz.com` custom domain (DNS record and certificate) is managed by the route in `wrangler.jsonc`. Production: https://lore.romezvz.com.
+- **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
+- **End-to-end:** 76 checks in a real Chrome: routes, Feel, Play with mouse, touch and keyboard, Reflect, Settings, persistence, three languages, privacy (no other storage, cookies or external requests), reduced motion, layouts from 320 to 1920 px, focus and accessible names. See [`e2e/`](e2e/).
+- **Accessibility:** skip link, one `h1` per page, named controls, visible focus, radio groups with arrow keys, polite live regions for questions, and AA contrast for secondary text.
+- **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
+- **Dependencies:** Dependabot opens grouped monthly updates.
+
+## Deployment
+
+The app is a static build. Production runs on Cloudflare Workers static assets ([`wrangler.jsonc`](wrangler.jsonc)) with single-page-app fallback, and deploys on every push to `main` through Workers Builds. To deploy your own copy, change the Worker `name` and remove the `routes` block in `wrangler.jsonc`.
+
+## Contributing
+
+Issues and suggestions are welcome. Pull requests are not being accepted for now. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## License
+
+The code is released under the [MIT License](LICENSE). The LORE name, wordmark and app icons are not covered by it: see [BRAND.md](BRAND.md). Bundled fonts keep their own licences, listed in [public/licenses.txt](public/licenses.txt).
+
+---
+
+<p align="center"><sub>Built by <a href="https://romezvz.com">ROMEZVZ</a> · part of a small family of free, private apps with <a href="https://github.com/romezvz/proof">PROOF</a> and <a href="https://github.com/romezvz/axis">AXIS</a>.</sub></p>
