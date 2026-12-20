@@ -12,6 +12,9 @@ export type Lang = (typeof LANGS)[number];
 
 export const LANG_NAMES: Record<Lang, string> = { en: 'English', es: 'Español', ca: 'Català' };
 
+/** The languages as the compact selector takes them (landing and Settings). */
+export const LANG_OPTIONS = LANGS.map((value) => ({ value, label: LANG_NAMES[value] }));
+
 const NAMES = {
   feel: 'Feel',
   play: 'Play',
@@ -49,6 +52,15 @@ const en = {
     title: 'Page not found',
     text: 'This address doesn’t exist. Your little space is one tap away.',
     back: 'Back home',
+  },
+  landing: {
+    cta: 'Find your calm',
+    free: 'Free. No account needed.',
+    signature: 'Made by ROMEZVZ',
+    pause: 'Pause the animation',
+    play: 'Play the animation',
+    toLight: 'Switch to light theme',
+    toDark: 'Switch to dark theme',
   },
   home: {
     feel: 'How are you feeling?',
@@ -168,6 +180,15 @@ const es: Dictionary = {
     text: 'Esta dirección no existe. Tu pequeño espacio está a un toque.',
     back: 'Volver al inicio',
   },
+  landing: {
+    cta: 'Encuentra la calma',
+    free: 'Gratis. Sin cuenta.',
+    signature: 'Creado por ROMEZVZ',
+    pause: 'Pausar la animación',
+    play: 'Reproducir la animación',
+    toLight: 'Cambiar al tema claro',
+    toDark: 'Cambiar al tema oscuro',
+  },
   home: {
     feel: '¿Cómo te sientes?',
     play: 'Deja que tu mente divague.',
@@ -283,6 +304,15 @@ const ca: Dictionary = {
     title: 'Pàgina no trobada',
     text: 'Aquesta adreça no existeix. El teu petit espai és a un toc.',
     back: 'Torna a l’inici',
+  },
+  landing: {
+    cta: 'Troba la calma',
+    free: 'Gratis. Sense compte.',
+    signature: 'Creat per ROMEZVZ',
+    pause: 'Posa en pausa l’animació',
+    play: 'Reprodueix l’animació',
+    toLight: 'Canvia al tema clar',
+    toDark: 'Canvia al tema fosc',
   },
   home: {
     feel: 'Com et sents?',

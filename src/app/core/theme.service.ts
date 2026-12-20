@@ -47,4 +47,9 @@ export class ThemeService {
     this.preference.set(preference);
     writePreference(this.storage, THEME_STORAGE_KEY, preference);
   }
+
+  /** Switches to the opposite of what is on screen. */
+  toggle(): void {
+    this.set(this.dark() ? 'light' : 'dark');
+  }
 }

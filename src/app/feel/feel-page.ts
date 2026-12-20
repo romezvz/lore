@@ -14,6 +14,7 @@ import { EMOTIONS, Emotion } from '../content/emotions';
 import { FEEL_QUESTIONS } from '../content/feel-questions';
 import { Deck } from '../core/deck';
 import { LanguageService } from '../core/language.service';
+import { HOME_PATH } from '../core/navigation';
 import { Face } from '../ui/face';
 import { Icon } from '../ui/icon';
 import { PageHeader } from '../ui/page-header';
@@ -44,7 +45,7 @@ import { PageHeader } from '../ui/page-header';
           <span>{{ t.feel.allEmotions }}</span>
         </button>
         <a
-          routerLink="/"
+          [routerLink]="homePath"
           [attr.aria-label]="t.common.home"
           class="icon-btn text-muted hover:bg-surface-secondary hover:text-on-surface"
         >
@@ -86,7 +87,7 @@ import { PageHeader } from '../ui/page-header';
         </div>
       </section>
     } @else {
-      <app-page-header back="/" [backLabel]="t.common.home">
+      <app-page-header [back]="homePath" [backLabel]="t.common.home">
         <span class="eyebrow text-muted">{{ t.names.feel }}</span>
       </app-page-header>
 
@@ -132,6 +133,7 @@ import { PageHeader } from '../ui/page-header';
 })
 export class FeelPage {
   protected readonly i18n = inject(LanguageService);
+  protected readonly homePath = HOME_PATH;
   protected readonly emotions = EMOTIONS;
 
   protected readonly selected = signal<Emotion | null>(null);

@@ -21,6 +21,6 @@ describe('App', () => {
     const root: HTMLElement = harness.routeNativeElement!;
     expect(TestBed.inject(Router).url).toBe('/missing');
     expect(root.querySelector('h1')?.textContent?.trim()).toBe('Page not found');
-    expect(root.querySelector('a.btn-primary')?.getAttribute('href')).toBe('/');
+    expect(root.querySelector('a.btn-primary')?.getAttribute('href')).toBe('/home');
   });
 });

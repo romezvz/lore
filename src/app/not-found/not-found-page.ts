@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../core/language.service';
+import { HOME_PATH } from '../core/navigation';
 import { Face } from '../ui/face';
 import { Wordmark } from '../ui/wordmark';
 
@@ -17,7 +18,11 @@ import { Wordmark } from '../ui/wordmark';
   template: `
     @let t = i18n.t();
     <header class="pt-1">
-      <a routerLink="/" [attr.aria-label]="t.common.home" class="focus-ring inline-flex rounded-sm">
+      <a
+        [routerLink]="homePath"
+        [attr.aria-label]="t.common.home"
+        class="focus-ring inline-flex rounded-sm"
+      >
         <app-wordmark class="h-[19px] md:h-[22px]" />
       </a>
     </header>
@@ -28,12 +33,13 @@ import { Wordmark } from '../ui/wordmark';
       <span class="eyebrow text-muted">404</span>
       <h1 class="font-display text-headline-lg">{{ t.notFound.title }}</h1>
       <p class="text-balance text-body-lg text-muted">{{ t.notFound.text }}</p>
-      <a routerLink="/" class="btn-primary mt-4">{{ t.notFound.back }}</a>
+      <a [routerLink]="homePath" class="btn-primary mt-4">{{ t.notFound.back }}</a>
     </section>
   `,
 })
 export class NotFoundPage {
   protected readonly i18n = inject(LanguageService);
+  protected readonly homePath = HOME_PATH;
 
   constructor() {
     const meta = inject(Meta);

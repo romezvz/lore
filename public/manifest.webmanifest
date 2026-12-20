@@ -4,7 +4,7 @@
   "short_name": "LORE",
   "description": "A little space for yourself. Name how you feel, play without goals and reflect without writing. Free, private, no account.",
   "lang": "en",
-  "start_url": "/",
+  "start_url": "/home",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

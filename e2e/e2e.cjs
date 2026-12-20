@@ -15,7 +15,7 @@ function defaultChrome() {
   if (process.platform === 'darwin') return '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   return '/usr/bin/google-chrome';
 }
-const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balance', '/reflect', '/settings'];
+const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balance', '/reflect', '/settings'];
 
 (async () => {
   const browser = await puppeteer.launch({
@@ -35,8 +35,9 @@ const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balan
   });
   await page.setViewport({ width: 390, height: 844, hasTouch: false });
   const go = async (path) => {
-    await page.goto(BASE + path, { waitUntil: 'networkidle0' });
+    const response = await page.goto(BASE + path, { waitUntil: 'networkidle0' });
     await sleep(300);
+    return response;
   };
   const text = (sel) => page.$eval(sel, (e) => e.textContent.trim());
   const path = () => page.evaluate(() => location.pathname);
@@ -61,17 +62,17 @@ const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balan
   check('404 asks not to be indexed', (await page.$('meta[name="robots"][content="noindex"]')) !== null);
   await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Back home').click());
   await sleep(300);
-  check('404 leads back home', (await path()) === '/' && (await page.$('meta[name="robots"]')) === null);
+  check('404 leads back home', (await path()) === '/home' && (await page.$('meta[name="robots"]')) === null);
 
   // ---------- Home navigation (audit fix 1: settings goes to the Settings screen) ----------
-  await go('/');
+  await go('/home');
   await page.click('a[href="/settings"]');
   await sleep(400);
   check('Home settings icon opens the Settings screen (no dialog)', (await path()) === '/settings' && !(await page.$('dialog[open]')));
   await page.click('app-page-header a');
   await sleep(300);
-  check('Settings back returns Home', (await path()) === '/');
-  for (const [href, back] of [['/feel', '/'], ['/play', '/'], ['/reflect', '/']]) {
+  check('Settings back returns Home', (await path()) === '/home');
+  for (const [href, back] of [['/feel', '/home'], ['/play', '/home'], ['/reflect', '/home']]) {
     await page.click(`a[href="${href}"]`);
     await sleep(400);
     const at = await path();
@@ -118,9 +119,9 @@ const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balan
   check('Choose another emotion returns to the grid with focus on the last emotion', backFocus === 'tired');
   await page.click('[data-emotion="angry"]');
   await sleep(300);
-  await page.click('a[href="/"]');
+  await page.click('a[href="/home"]');
   await sleep(300);
-  check('Feel close returns Home', (await path()) === '/');
+  check('Feel close returns Home', (await path()) === '/home');
 
   // ---------- Reflect ----------
   await go('/reflect');
@@ -176,7 +177,7 @@ const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balan
     keys: Object.keys(localStorage).sort(),
   }));
   check('Preferences persist after reload', persisted.dark && persisted.lang === 'es' && persisted.reduced, JSON.stringify(persisted));
-  await go('/');
+  await go('/home');
   check('Spanish Home copy', (await text('h1')) === 'Un pequeño espacio para ti.');
   await go('/settings');
   await page.click('button[aria-haspopup="menu"]');
@@ -363,10 +364,11 @@ const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balan
   // ---------- Responsive: no horizontal overflow ----------
   const widths = [320, 375, 390, 600, 768, 900, 1024, 1280, 1440, 1920];
   let overflow = [];
-  for (const w of widths) {
-    await page.setViewport({ width: w, height: w < 768 ? 800 : 900 });
-    for (const route of ROUTES) {
-      await go(route);
+  for (const route of ['/', ...ROUTES]) {
+    await go(route);
+    for (const w of widths) {
+      await page.setViewport({ width: w, height: w < 768 ? 800 : 900 });
+      await sleep(100);
       const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (o > 0) overflow.push(`${w}${route}:${o}`);
     }
@@ -383,13 +385,13 @@ const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balan
 
   // ---------- Accessibility basics ----------
   let unnamed = [];
-  for (const route of ROUTES) {
+  for (const route of ['/', ...ROUTES]) {
     await go(route);
     const bad = await page.evaluate(() => [...document.querySelectorAll('a, button, [role="button"], canvas[tabindex]')].filter((e) => !(e.getAttribute('aria-label') || e.textContent.trim())).map((e) => e.outerHTML.slice(0, 60)));
     if (bad.length) unnamed.push(route + ': ' + bad.join(' | '));
   }
   check('Every control has an accessible name', unnamed.length === 0, unnamed.join(' || '));
-  await go('/');
+  await go('/home');
   await page.keyboard.press('Tab');
   const firstTab = await page.evaluate(() => document.activeElement?.textContent.trim());
   await page.keyboard.press('Tab');
@@ -400,6 +402,134 @@ const ROUTES = ['/', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balan
   await page.keyboard.press('Enter');
   await sleep(400);
   check('Keyboard: Enter on Settings opens Settings', (await path()) === '/settings');
+
+  // ---------- Landing ----------
+  const landing = await go('/');
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await go('/');
+  const CTA = 'main a[href="/home"]';
+  const dark = () => page.$eval('html', (h) => h.classList.contains('dark'));
+  check('Landing at / with one h1 and the way in', landing.status() === 200 && (await path()) === '/' && (await text('h1')) === 'A little space for yourself.' && (await page.$$('h1')).length === 1 && (await page.$(CTA)) !== null);
+  // The breath, stepped through a whole cycle: never outside its box or the screen, never moving the rest.
+  const offscreen = [], clipped = [], shifted = [];
+  for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [768, 1024], [1024, 768], [1280, 720], [1440, 900]]) {
+    await page.setViewport({ width: w, height: h });
+    await sleep(100);
+    const r = await page.evaluate((cta) => {
+      const box = (e) => e.getBoundingClientRect();
+      const breath = box(document.querySelector('app-living-breath'));
+      const circles = [...document.querySelectorAll('.breath span')];
+      const anims = circles.flatMap((c) => c.getAnimations());
+      const place = () => [...document.querySelectorAll('h1, main a, main p, .heart')].map((e) => { const b = box(e); return [b.x, b.y, b.width].join(); }).join(';');
+      anims.forEach((a) => a.pause());
+      const start = place();
+      let out = 0, moved = false;
+      for (let t = 0; t <= 10000; t += 250) {
+        anims.forEach((a) => { a.currentTime = 10000 + t; });
+        for (const c of circles) { const b = box(c); out = Math.max(out, breath.left - b.left, b.right - breath.right, breath.top - b.top, b.bottom - breath.bottom, -b.left, b.right - innerWidth); }
+        if (place() !== start) moved = true;
+      }
+      return { out, moved, count: anims.length, cta: box(document.querySelector(cta)).bottom <= innerHeight };
+    }, CTA);
+    if (!r.cta) offscreen.push(`${w}x${h}`);
+    if (r.out > 1 || r.count !== 5) clipped.push(`${w}x${h}: ${r.out.toFixed(1)} px, ${r.count} circles`);
+    if (r.moved) shifted.push(`${w}x${h}`);
+  }
+  check('Landing call to action on screen without scrolling', offscreen.length === 0, offscreen.join(' '));
+  check('Breath stays inside its box through the whole cycle', clipped.length === 0, clipped.join(' '));
+  check('Nothing else moves while it breathes, centre included', shifted.length === 0, shifted.join(' '));
+  await page.setViewport({ width: 390, height: 844 });
+  await go('/');
+  const [end, next, mid] = await page.evaluate((times) => {
+    const circles = [...document.querySelectorAll('.breath span')];
+    const anims = circles.flatMap((c) => c.getAnimations());
+    const was = anims.map((a) => a.currentTime);
+    const read = times.map((t) => {
+      anims.forEach((a) => { a.currentTime = t; });
+      return circles.map((c) => new DOMMatrix(getComputedStyle(c).transform).a);
+    });
+    anims.forEach((a, i) => { a.currentTime = was[i]; });
+    return read;
+  }, [19999, 20001, 22000]);
+  check('Breath loops without a jump, and its circles are out of step', end.every((v, i) => Math.abs(v - next[i]) < 0.002) && new Set(mid.map((v) => v.toFixed(3))).size >= 5, mid.map((v) => v.toFixed(2)).join(' '));
+  const size = () => page.$eval('.breath .core', (c) => c.getBoundingClientRect().width);
+  const w0 = await size();
+  await sleep(1500);
+  const w1 = await size();
+  await page.click('button[aria-label="Pause the animation"]');
+  await sleep(100);
+  const w2 = await size();
+  await sleep(800);
+  const w3 = await size();
+  await page.click('button[aria-label="Play the animation"]');
+  await sleep(1500);
+  check('Breath moves, pauses where it is and resumes', w0 !== w1 && Math.abs(w2 - w3) < 0.01 && (await size()) !== w3);
+  // The whole composition is the pause button; its icon shows only under a mouse, with keyboard focus or while paused.
+  const breath = await (await browser.createBrowserContext()).newPage();
+  breath.on('pageerror', (e) => errors.push(e.message));
+  const state = async () => {
+    await sleep(400);
+    return breath.evaluate(() => ({
+      icon: getComputedStyle(document.querySelector('app-living-breath .hint')).opacity,
+      paused: document.querySelector('.breath').getAnimations({ subtree: true }).every((a) => a.playState === 'paused'),
+    }));
+  };
+  const is = (s, paused, icon) => s.paused === paused && s.icon === (icon ? '1' : '0');
+  await breath.setViewport({ width: 1280, height: 800 });
+  await breath.goto(BASE + '/', { waitUntil: 'networkidle0' });
+  const idle = await state();
+  await breath.hover('app-living-breath button');
+  const hovered = await state();
+  await breath.mouse.move(5, 5);
+  check('No pause icon at rest; it shows under the mouse', is(idle, false, false) && is(hovered, false, true) && is(await state(), false, false));
+  await breath.evaluate(() => document.querySelector('[data-theme-toggle]').focus());
+  await breath.keyboard.press('Tab');
+  const focused = await state();
+  await breath.keyboard.press('Enter');
+  const entered = await state();
+  await breath.keyboard.press('Space');
+  check('Keyboard: Tab shows the icon, Enter pauses, Space resumes', is(focused, false, true) && is(entered, true, true) && is(await state(), false, true));
+  await breath.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+  await breath.goto(BASE + '/', { waitUntil: 'networkidle0' });
+  const untouched = await state();
+  await breath.tap('app-living-breath button');
+  const tapped = await state();
+  await breath.tap('app-living-breath button');
+  check('Touch: a tap pauses and shows how to resume, another resumes and hides it', is(untouched, false, false) && is(tapped, true, true) && is(await state(), false, false));
+  await breath.close();
+  check('Landing stores nothing by itself', (await page.evaluate(() => localStorage.length)) === 0);
+  await page.click('button[aria-haspopup="menu"]');
+  await sleep(300);
+  await page.click('dialog [role="menuitemradio"]:nth-child(2)'); // Español
+  const before = await dark();
+  await page.click('[data-theme-toggle]');
+  await sleep(200);
+  check('Landing in Spanish, with the theme switched', (await text('h1')) === 'Un pequeño espacio para ti.' && (await text(CTA)) === 'Encuentra la calma' && (await page.title()) === 'LORE — Un pequeño espacio para ti.' && (await dark()) !== before);
+  await page.click(CTA);
+  await page.waitForSelector('app-home-page');
+  check('The way in opens Home with language and theme kept', (await path()) === '/home' && (await text('h1')) === 'Un pequeño espacio para ti.' && (await dark()) !== before);
+  check('The breath does not follow into the app', (await page.$('.breath')) === null);
+  // Back may restore the landing from the back/forward cache (no load event): it must not show old preferences.
+  await page.evaluate(() => { localStorage.setItem('lore-lang', 'ca'); setTimeout(() => history.back()); });
+  await sleep(2500);
+  check('Back returns to the landing, up to date with the app', (await path()) === '/' && (await text('h1')) === 'Un petit espai per a tu.');
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('lore-motion', 'reduced'); });
+  await go('/');
+  const still = await size();
+  await sleep(800);
+  check('Reduced motion (Settings): the breath rests, with nothing to pause', (await size()) === still && (await page.$('app-living-breath button')) === null);
+  await page.evaluate(() => localStorage.clear());
+  const installed = await (await browser.createBrowserContext()).newPage();
+  installed.on('pageerror', (e) => errors.push(e.message));
+  await installed.evaluateOnNewDocument(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (q) => real(q.includes('standalone') ? 'all' : q);
+  });
+  await installed.goto(BASE + '/', { waitUntil: 'networkidle0' });
+  check('The installed app starts at Home, also from /', (await installed.evaluate(() => location.pathname)) === '/home' && (await installed.$('app-home-page')) !== null);
+  await installed.close();
+  const manifest = await page.evaluate(() => fetch('/manifest.webmanifest').then((r) => r.json()));
+  check('Manifest starts at /home and keeps its id', manifest.start_url === '/home' && manifest.id === '/');
 
   // ---------- Console and network ----------
   check('No console errors', errors.length === 0, errors.slice(0, 3).join(' | '));

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../core/language.service';
+import { HOME_PATH } from '../core/navigation';
 import { Art } from '../ui/art';
 import { PageHeader } from '../ui/page-header';
 
@@ -15,7 +16,7 @@ import { PageHeader } from '../ui/page-header';
   host: { class: 'page gap-6 md:gap-8' },
   template: `
     @let t = i18n.t();
-    <app-page-header back="/" [backLabel]="t.common.home">
+    <app-page-header [back]="homePath" [backLabel]="t.common.home">
       <span class="eyebrow text-muted">{{ t.names.play }}</span>
     </app-page-header>
 
@@ -56,6 +57,7 @@ import { PageHeader } from '../ui/page-header';
 })
 export class PlayPage {
   protected readonly i18n = inject(LanguageService);
+  protected readonly homePath = HOME_PATH;
   protected readonly items = [
     { id: 'orbit', tonal: false },
     { id: 'flow', tonal: true },

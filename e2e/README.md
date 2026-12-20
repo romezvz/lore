@@ -1,6 +1,6 @@
 # LORE — end-to-end checks
 
-76 checks in an installed Chrome, driven by [puppeteer-core](https://pptr.dev): routes and reloads, the 404 page, Feel, Play (Orbit, Flow and Balance with mouse, touch and keyboard), Reflect, Settings, persistence, three languages, privacy (only `lore-*` keys, no cookies, no external requests), reduced motion, no horizontal scroll from 320 to 1920 px, focus and accessible names, and a clean console.
+93 checks in an installed Chrome, driven by [puppeteer-core](https://pptr.dev): the landing (its animation through a whole cycle, pause, preferences carried to the app, installed app), routes and reloads, the 404 page, Feel, Play (Orbit, Flow and Balance with mouse, touch and keyboard), Reflect, Settings, persistence, three languages, privacy (only `lore-*` keys, no cookies, no external requests), reduced motion, no horizontal scroll from 320 to 1920 px, focus and accessible names, and a clean console.
 
 [`serve.cjs`](serve.cjs) is a small local stand-in for Cloudflare Workers static assets. It serves the production build with the rules from [`public/_headers`](../public/_headers) (Content Security Policy included), compression and the app's not-found mode, so a local run tests the same thing as production.
 
@@ -16,5 +16,5 @@ node e2e.cjs https://lore.romezvz.com
 ```
 
 - Chrome is found in its default location on Windows, macOS and Linux. Set `CHROME_PATH` to use another browser, and `CHROME_ARGS` to pass flags separated by `|`.
-- Expected result: `76/76 passed`.
+- Expected result: `93/93 passed`.
 - The suite is not part of CI because it needs a real browser and timing; run it before releasing a change.

@@ -3,6 +3,7 @@ import { REFLECT_CATEGORIES, ReflectCategory } from '../content/emotions';
 import { REFLECT_QUESTIONS } from '../content/reflect-questions';
 import { Deck } from '../core/deck';
 import { LanguageService } from '../core/language.service';
+import { HOME_PATH } from '../core/navigation';
 import { Art } from '../ui/art';
 import { ChoiceMenu, ChoiceOption } from '../ui/choice-menu';
 import { Icon } from '../ui/icon';
@@ -21,7 +22,7 @@ import { PageHeader } from '../ui/page-header';
   host: { class: 'page' },
   template: `
     @let t = i18n.t();
-    <app-page-header back="/" [backLabel]="t.common.home">
+    <app-page-header [back]="homePath" [backLabel]="t.common.home">
       <span class="eyebrow text-muted">{{ t.names.reflect }}</span>
     </app-page-header>
 
@@ -74,6 +75,7 @@ import { PageHeader } from '../ui/page-header';
 })
 export class ReflectPage {
   protected readonly i18n = inject(LanguageService);
+  protected readonly homePath = HOME_PATH;
 
   protected readonly category = signal<ReflectCategory>('today');
   private readonly index = signal(0);

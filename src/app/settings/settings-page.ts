@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { LANGS, LANG_NAMES, Lang } from '../content/ui';
+import { LANG_NAMES, LANG_OPTIONS } from '../content/ui';
 import { LanguageService } from '../core/language.service';
 import { MOTION_PREFERENCES, MotionPreference, MotionService } from '../core/motion.service';
+import { HOME_PATH } from '../core/navigation';
 import { THEME_PREFERENCES, ThemePreference, ThemeService } from '../core/theme.service';
 import { APP_VERSION } from '../core/version';
-import { ChoiceMenu, ChoiceOption } from '../ui/choice-menu';
+import { ChoiceMenu } from '../ui/choice-menu';
 import { Icon } from '../ui/icon';
 import { PageHeader } from '../ui/page-header';
 import { Wordmark } from '../ui/wordmark';
@@ -22,7 +23,7 @@ import { Wordmark } from '../ui/wordmark';
   host: { class: 'page gap-6' },
   template: `
     @let t = i18n.t();
-    <app-page-header back="/" [backLabel]="t.common.home">
+    <app-page-header [back]="homePath" [backLabel]="t.common.home">
       <span class="eyebrow text-muted">{{ t.settings.title }}</span>
     </app-page-header>
 
@@ -165,6 +166,7 @@ import { Wordmark } from '../ui/wordmark';
 })
 export class SettingsPage {
   protected readonly i18n = inject(LanguageService);
+  protected readonly homePath = HOME_PATH;
   protected readonly theme = inject(ThemeService);
   protected readonly motion = inject(MotionService);
 
@@ -172,10 +174,7 @@ export class SettingsPage {
   protected readonly themes = THEME_PREFERENCES;
   protected readonly motions = MOTION_PREFERENCES;
   protected readonly langNames = LANG_NAMES;
-  protected readonly languages: ChoiceOption<Lang>[] = LANGS.map((value) => ({
-    value,
-    label: LANG_NAMES[value],
-  }));
+  protected readonly languages = LANG_OPTIONS;
 
   protected readonly setTheme = (value: ThemePreference) => this.theme.set(value);
   protected readonly setMotion = (value: MotionPreference) => this.motion.set(value);

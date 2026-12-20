@@ -38,6 +38,12 @@ LORE is built so that it cannot know how you feel. The emotion you pick is not i
 - **Reduced motion is real.** The Reduced setting, or the system preference, freezes the Face idles and Orbit's rotation and removes Balance inertia.
 - **Native dialogs.** Selectors use `<dialog>`: a bottom sheet on mobile, an anchored popover from 768 px.
 
+## The landing
+
+`/` is a quiet welcome page with the Living Breath, a few soft circles that open and close every ten seconds; the app starts at `/home`. [`main.ts`](src/main.ts) picks one by path. The landing has its own small chunk, runs without the router and uses the app's own language, theme and motion preferences. The installed app goes straight to Home.
+
+The breath is plain CSS (transform and opacity), with no script per frame. Clicking or tapping it, or pressing Enter or Space, pauses it, and with reduced motion it rests.
+
 ## Stack
 
 - [Angular 22](https://angular.dev): standalone components, signals, zoneless, OnPush, client-side only, lazy-loaded routes, `@angular/service-worker`.
@@ -80,6 +86,7 @@ src/
     ├── content/          # all copy: UI dictionaries, Feel and Reflect questions, emotions
     ├── core/             # storage, theme, language, motion, question deck, animation loop
     ├── ui/               # Faces, choice menu, page header, wordmark, icons
+    ├── landing/          # welcome page at /, with the Living Breath
     ├── play/             # canvas surface + Orbit, Flow and Balance (model + page each)
     └── home/  feel/  reflect/  settings/
 public/_headers           # security and caching headers for Cloudflare
@@ -89,7 +96,7 @@ e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ## Quality
 
 - **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
-- **End-to-end:** 76 checks in a real Chrome: routes, Feel, Play with mouse, touch and keyboard, Reflect, Settings, persistence, three languages, privacy (no other storage, cookies or external requests), reduced motion, layouts from 320 to 1920 px, focus and accessible names. See [`e2e/`](e2e/).
+- **End-to-end:** 93 checks in a real Chrome: the landing, routes, Feel, Play with mouse, touch and keyboard, Reflect, Settings, persistence, three languages, privacy (no other storage, cookies or external requests), reduced motion, layouts from 320 to 1920 px, focus and accessible names. See [`e2e/`](e2e/).
 - **Accessibility:** skip link, one `h1` per page, named controls, visible focus, radio groups with arrow keys, polite live regions for questions, and AA contrast for secondary text.
 - **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
 - **Dependencies:** Dependabot opens grouped monthly updates.

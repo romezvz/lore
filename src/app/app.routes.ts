@@ -3,8 +3,10 @@ import { TitleKey } from './core/title-strategy';
 
 /** `title` holds a key of `Dictionary['titles']`; LoreTitleStrategy translates it. */
 export const routes: Routes = [
+  // Only reached when the app takes over from the landing (see main.ts).
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
   {
-    path: '',
+    path: 'home',
     title: 'home' satisfies TitleKey,
     loadComponent: () => import('./home/home-page').then((m) => m.HomePage),
   },
