@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://lore.romezvz.com"><img src="public/og-image.png" alt="lore. — A little space for yourself. Feel more. Do less." width="100%"></a>
+  <a href="https://lore.romezvz.com"><img src="public/og-image.png" alt="lore. — the soft circles of the Living Breath. A little space for yourself." width="100%"></a>
 </p>
 
 <p align="center">
