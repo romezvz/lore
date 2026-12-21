@@ -11,7 +11,13 @@ LORE is a small, calm web app with three spaces: **Feel** (name how you feel and
 
 <p align="center">
   <img src="docs/screenshots/desktop.png" alt="LORE home on desktop with Feel, Reflect and Play" width="600">
-  <img src="docs/screenshots/mobile.png" alt="LORE Feel screen on a phone with nine faces" width="173">
+  <img src="docs/screenshots/mobile.png" alt="LORE home on a phone" width="173">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-feel.png" alt="Feel, with its nine faces" width="200">
+  <img src="docs/screenshots/mobile-reflect.png" alt="Reflect, one question to think about" width="200">
+  <img src="docs/screenshots/mobile-orbit.png" alt="Orbit, one of the Play experiences, in the dark theme" width="200">
 </p>
 
 ## Features
@@ -27,7 +33,7 @@ LORE is a small, calm web app with three spaces: **Feel** (name how you feel and
 
 ## Privacy
 
-LORE is built so that it cannot know how you feel. The emotion you pick is not in the URL, not in storage and not sent anywhere. Only three preferences reach `localStorage` (`lore-theme`, `lore-lang`, `lore-motion`). There are no cookies, no analytics and no third-party requests: fonts are self-hosted. A unit test ([`privacy.spec.ts`](src/app/privacy.spec.ts)) and the end-to-end suite check it, and because the code is open you can check it too.
+LORE is built so that it cannot know how you feel. The emotion you pick is not in the URL, not in storage and not sent anywhere. Only two preferences reach `localStorage` (`lore-theme`, `lore-lang`). There are no cookies, no analytics and no third-party requests: fonts are self-hosted. A unit test ([`privacy.spec.ts`](src/app/privacy.spec.ts)) and the end-to-end suite check it, and because the code is open you can check it too.
 
 ## Design and technical decisions
 
@@ -35,12 +41,12 @@ LORE is built so that it cannot know how you feel. The emotion you pick is not i
 - **Pure models for Play.** Each experience has a model with no Angular in it, stepped at a fixed 1/60 s and unit-tested, plus a thin page that draws it on a canvas.
 - **Animation that sleeps.** One `requestAnimationFrame` loop idles when nothing moves and stops when the page is hidden or left.
 - **Keyboard alternatives everywhere.** Arrow keys pull Orbit, draw in Flow and move Balance shapes; Tab reaches every shape.
-- **Reduced motion is real.** The Reduced setting, or the system preference, freezes the Face idles and Orbit's rotation and removes Balance inertia.
+- **Reduced motion is real.** The device setting freezes the Face idles and Orbit's rotation and removes Balance inertia.
 - **Native dialogs.** Selectors use `<dialog>`: a bottom sheet on mobile, an anchored popover from 768 px.
 
 ## The landing
 
-`/` is a quiet welcome page with the Living Breath, a few soft circles that open and close every ten seconds; the app starts at `/home`. [`main.ts`](src/main.ts) picks one by path. The landing has its own small chunk, runs without the router and uses the app's own language, theme and motion preferences. The installed app goes straight to Home.
+`/` is a quiet welcome page with the Living Breath, a few soft circles that open and close every ten seconds; the app starts at `/home`. [`main.ts`](src/main.ts) picks one by path. The landing has its own small chunk, runs without the router and shares the language and theme with the app. The installed app goes straight to Home.
 
 The breath is plain CSS (transform and opacity), with no script per frame. Clicking or tapping it, or pressing Enter or Space, pauses it, and with reduced motion it rests.
 
@@ -84,8 +90,8 @@ src/
 ├── fonts.css             # self-hosted Plus Jakarta Sans and Instrument Sans
 └── app/
     ├── content/          # all copy: UI dictionaries, Feel and Reflect questions, emotions
-    ├── core/             # storage, theme, language, motion, question deck, animation loop
-    ├── ui/               # Faces, choice menu, page header, wordmark, icons
+    ├── core/             # storage, theme, language, motion, question deck, animation loop, install
+    ├── ui/               # Faces, choice menu, page header, footer, wordmark, icons
     ├── landing/          # welcome page at /, with the Living Breath
     ├── play/             # canvas surface + Orbit, Flow and Balance (model + page each)
     └── home/  feel/  reflect/
@@ -96,7 +102,7 @@ e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ## Quality
 
 - **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
-- **End-to-end:** 89 checks in a real Chrome: the landing, routes, Feel, Play with mouse, touch and keyboard, Reflect, language and theme, persistence, three languages, privacy (no other storage, cookies or external requests), reduced motion, layouts from 320 to 1920 px, focus and accessible names. See [`e2e/`](e2e/).
+- **End-to-end:** 94 checks in a real Chrome: the landing, the install action, routes, Feel, Play with mouse, touch and keyboard, Reflect, language and theme, persistence, three languages, privacy (no other storage, cookies or external requests), reduced motion, layouts from 320 to 1920 px, focus and accessible names. See [`e2e/`](e2e/).
 - **Accessibility:** skip link, one `h1` per page, named controls, visible focus, radio groups with arrow keys, polite live regions for questions, and AA contrast for secondary text.
 - **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
 - **Dependencies:** Dependabot opens grouped monthly updates.
