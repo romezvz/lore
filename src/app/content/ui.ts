@@ -54,7 +54,7 @@ const en = {
     back: 'Back home',
   },
   landing: {
-    description: 'Name how you feel.\nPlay without goals. Reflect without writing.',
+    description: 'Name how you feel. Play without goals.\nReflect without writing.',
     cta: 'Find your calm',
     free: 'Free. No account needed.',
     newTab: '(opens in a new tab)',

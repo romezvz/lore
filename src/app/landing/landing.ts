@@ -37,10 +37,10 @@ import { LivingBreath } from './living-breath';
           [attr.aria-expanded]="langMenu.isOpen()"
           [attr.aria-label]="t.settings.language + ': ' + i18n.lang().toUpperCase()"
           (click)="langMenu.open(langTrigger)"
-          class="focus-ring inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-label-md transition-colors duration-state-change hover:bg-surface-secondary"
+          class="focus-ring inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-label-md font-semibold transition-colors duration-state-change hover:bg-surface-secondary"
         >
           <span>{{ i18n.lang().toUpperCase() }}</span>
-          <app-icon name="expand" class="size-[18px]" />
+          <app-icon name="expand" class="size-4 text-muted" />
         </button>
         <app-choice-menu
           #langMenu

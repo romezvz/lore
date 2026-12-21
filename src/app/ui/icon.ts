@@ -4,7 +4,8 @@ export type IconName =
   'back' | 'forward' | 'tune' | 'close' | 'expand' | 'check' | 'sun' | 'moon' | 'pause' | 'play';
 
 /**
- * The interface icons, drawn as simple strokes in the spirit of the Material Symbols the
+ * Sun, moon and chevron are Lucide (ISC), shared with PROOF and AXIS. The rest of the
+ * interface icons are drawn as simple strokes in the spirit of the Material Symbols the
  * Stitch export loads from a CDN: inline, so the app makes no third-party requests. Size and
  * colour come from the host (`size-5`, `text-muted`…).
  */
@@ -18,7 +19,7 @@ export type IconName =
       class="block h-full w-full"
       fill="none"
       stroke="currentColor"
-      stroke-width="1.8"
+      stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
     >
@@ -38,19 +39,26 @@ export type IconName =
           <path d="M6 6l12 12M18 6L6 18" />
         }
         @case ('expand') {
-          <path d="M7 10l5 5 5-5" />
+          <path d="m6 9 6 6 6-6" />
         }
         @case ('check') {
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         }
         @case ('sun') {
           <circle cx="12" cy="12" r="4" />
-          <path
-            d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"
-          />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
         }
         @case ('moon') {
-          <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z" />
+          <path
+            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+          />
         }
         @case ('pause') {
           <path d="M9 6.5v11M15 6.5v11" />

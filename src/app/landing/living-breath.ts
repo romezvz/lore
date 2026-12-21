@@ -46,7 +46,8 @@ import { Icon } from '../ui/icon';
   `,
   styles: `
     :host {
-      --ink: var(--color-primary);
+      /* Warmer than the interface ink, so the circles belong to the background. */
+      --ink: 58 46 32;
       --aura: 0.12;
       --veil: 0.09;
       --line: 0.13;
@@ -55,6 +56,7 @@ import { Icon } from '../ui/icon';
     }
     /* Light on dark spreads: thinner veils keep the depth, and a brighter core keeps the focus. */
     :host-context(.dark) {
+      --ink: 245 231 210;
       --aura: 0.09;
       --veil: 0.085;
       --line: 0.12;
