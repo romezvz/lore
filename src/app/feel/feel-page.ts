@@ -92,7 +92,7 @@ import { PageHeader } from '../ui/page-header';
       </app-page-header>
 
       <section
-        class="mx-auto flex w-full max-w-[560px] flex-1 animate-surface-enter flex-col justify-center gap-6 py-4 lg:gap-8"
+        class="mx-auto flex w-full max-w-[560px] flex-1 animate-surface-enter flex-col gap-6 pt-6 md:gap-8 md:pt-8 lg:justify-center lg:gap-[clamp(32px,5.4dvh,56px)]"
       >
         <div class="flex flex-col gap-1 lg:text-center">
           <h1
@@ -104,7 +104,7 @@ import { PageHeader } from '../ui/page-header';
           </h1>
           <p class="text-body-md text-muted lg:text-body-lg">{{ t.feel.subtitle }}</p>
         </div>
-        <ul class="grid grid-cols-3 gap-2 md:gap-4">
+        <ul class="grid flex-1 content-center lg:flex-none grid-cols-3 gap-2 md:gap-4">
           @for (emotion of emotions; track emotion) {
             <li>
               <button

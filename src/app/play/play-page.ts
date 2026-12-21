@@ -20,13 +20,13 @@ import { PageHeader } from '../ui/page-header';
       <span class="eyebrow text-muted">{{ t.names.play }}</span>
     </app-page-header>
 
-    <section class="mx-auto flex w-full max-w-[1080px] animate-surface-enter flex-col gap-1">
+    <section class="flex w-full lg:mt-auto animate-surface-enter flex-col gap-1">
       <h1 class="font-display text-display-lg-mobile md:text-display-lg">{{ t.play.title }}</h1>
       <p class="text-body-md text-muted md:text-body-lg">{{ t.play.subtitle }}</p>
     </section>
 
     <ul
-      class="mx-auto grid w-full max-w-[1080px] flex-1 content-center gap-4 md:gap-6 lg:grid-cols-3"
+      class="grid w-full flex-1 content-center lg:mt-[calc(clamp(32px,5.4dvh,56px)-32px)] lg:mb-auto lg:flex-none gap-4 md:gap-6 lg:grid-cols-3"
     >
       @for (item of items; track item.id) {
         <li>

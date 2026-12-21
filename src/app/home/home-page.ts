@@ -24,20 +24,20 @@ import { Wordmark } from '../ui/wordmark';
       <a
         routerLink="/settings"
         [attr.aria-label]="t.common.settings"
-        class="icon-btn border border-border bg-surface hover:bg-surface-secondary"
+        class="icon-btn -mr-3 hover:bg-surface-secondary"
       >
         <app-icon name="tune" class="size-5" />
       </a>
     </header>
 
-    <section class="mx-auto flex w-full max-w-[1080px] flex-col gap-1 animate-surface-enter">
+    <section class="flex w-full flex-col lg:mt-auto gap-1 animate-surface-enter">
       <h1 class="font-display text-display-lg-mobile md:text-display-lg">{{ t.tagline }}</h1>
       <p class="text-body-md text-muted md:text-body-lg">{{ t.philosophy }}</p>
     </section>
 
     <nav
       [attr.aria-label]="t.titles.home"
-      class="mx-auto grid w-full max-w-[1080px] flex-1 content-center gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3"
+      class="grid w-full flex-1 content-center lg:mt-[calc(clamp(32px,5.4dvh,56px)-32px)] lg:mb-auto lg:flex-none gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3"
     >
       <a
         routerLink="/feel"

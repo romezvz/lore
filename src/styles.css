@@ -93,12 +93,12 @@
     @apply font-sans text-label-sm uppercase tracking-[0.08em];
   }
 
-  /* Page frame shared by every screen: Stitch margins per breakpoint, full height. */
+  /* Page frame shared by every screen: the margins and width of the landing, full height. */
   .page {
-    @apply mx-auto flex min-h-dvh w-full max-w-[1280px] flex-col px-6 pb-8 md:px-8 lg:px-12;
+    @apply mx-auto flex min-h-dvh w-full max-w-[1216px] flex-col pb-8;
     padding-top: max(0.75rem, env(safe-area-inset-top));
-    padding-left: max(1.5rem, env(safe-area-inset-left));
-    padding-right: max(1.5rem, env(safe-area-inset-right));
+    padding-left: max(clamp(1rem, 20vw - 3rem, 1.5rem), env(safe-area-inset-left));
+    padding-right: max(clamp(1rem, 20vw - 3rem, 1.5rem), env(safe-area-inset-right));
     padding-bottom: max(2rem, env(safe-area-inset-bottom));
   }
 
@@ -106,13 +106,6 @@
     .page {
       padding-left: max(2rem, env(safe-area-inset-left));
       padding-right: max(2rem, env(safe-area-inset-right));
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .page {
-      padding-left: max(3rem, env(safe-area-inset-left));
-      padding-right: max(3rem, env(safe-area-inset-right));
     }
   }
 
