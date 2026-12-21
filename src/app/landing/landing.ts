@@ -22,7 +22,7 @@ import { LivingBreath } from './living-breath';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:
-      'page min-h-svh [--size:clamp(168px,min(84vw,100svh-436px),460px)] lg:[--size:clamp(280px,min(45vw,100svh-176px),580px)]',
+      'page min-h-svh [--size:clamp(168px,min(84vw,100svh-424px),460px)] lg:[--size:clamp(280px,min(45vw,100svh-156px),580px)]',
   },
   template: `
     @let t = i18n.t();
@@ -30,12 +30,9 @@ import { LivingBreath } from './living-breath';
     <header class="flex items-center justify-between pt-1">
       <app-wordmark class="h-[19px] md:h-[22px]" />
       <div class="-mr-3 flex items-center">
-        <a
-          href="https://romezvz.com"
-          class="btn-quiet hidden px-4 font-mono text-mono-md lg:inline-flex"
-          >{{ l.signature }}</a
-        >
-        <span class="mx-2 hidden h-4 w-px bg-border lg:block" aria-hidden="true"></span>
+        <a href="https://romezvz.com" class="btn-quiet mr-2 hidden px-3 lg:inline-flex">{{
+          l.signature
+        }}</a>
         <button
           #langTrigger
           type="button"
@@ -94,7 +91,7 @@ import { LivingBreath } from './living-breath';
     </main>
 
     <footer class="flex justify-center lg:hidden">
-      <a href="https://romezvz.com" class="btn-quiet font-mono text-mono-md">{{ l.signature }}</a>
+      <a href="https://romezvz.com" class="btn-quiet px-3">{{ l.signature }}</a>
     </footer>
   `,
 })
