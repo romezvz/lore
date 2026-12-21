@@ -1,6 +1,6 @@
 LORE — third-party licenses
 
-LORE bundles three typefaces, all under the SIL Open Font License 1.1.
+LORE bundles two typefaces, all under the SIL Open Font License 1.1.
 
 ================================================================
 plus-jakarta-sans
@@ -13,13 +13,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.
 instrument-sans
 ================================================================
 Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-
-================================================================
-spline-sans-mono
-================================================================
-Copyright 2022 The Spline Sans Mono Project Authors (https://github.com/SorkinType/SplineSansMono) SplineSansMono-Italic[wght].ttf: Copyright 2022 The Spline Sans Mono Project Authors (https://github.com/SorkinType/SplineSansMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 

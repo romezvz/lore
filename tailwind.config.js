@@ -31,7 +31,6 @@ module.exports = {
       fontFamily: {
         display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         sans: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"Spline Sans Mono"', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '600' }],
@@ -39,14 +38,19 @@ module.exports = {
           '30px',
           { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' },
         ],
-        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
-        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': [
+          '28px',
+          { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' },
+        ],
+        'headline-md': [
+          '20px',
+          { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' },
+        ],
         'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
         'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
         'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
         'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '500' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
-        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.02em', fontWeight: '500' }],
       },
       transitionDuration: {
         'state-change': '140ms',

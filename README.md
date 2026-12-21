@@ -16,7 +16,7 @@ LORE is a small, calm web app with three spaces: **Feel** (name how you feel and
 
 ## Features
 
-- **Feel:** nine LORE Faces (Happy, Calm, Neutral, Sad, Anxious, Stressed, Overwhelmed, Tired, Angry), each with its own idle animation. Picking one shows a contextual question; *Another question* never repeats the one before.
+- **Feel:** nine LORE Faces (Happy, Calm, Neutral, Sad, Anxious, Stressed, Overwhelmed, Tired, Angry), each with its own idle animation. Picking one shows a contextual question; _Another question_ never repeats the one before.
 - **Reflect:** five themes (Today, Self, Perspective, Gratitude, Curiosity), one question at a time. No text fields, no history.
 - **Play:** three experiences with no scores, goals, timers or rewards.
   - **Orbit:** particles circling a centre that you pull with the pointer, touch or arrow keys.
@@ -81,7 +81,7 @@ npm run preview    # production build served by Wrangler at http://localhost:878
 ```text
 src/
 ├── styles.css            # design tokens (light and dark), shared classes, Face animations
-├── fonts.css             # self-hosted Plus Jakarta Sans, Instrument Sans, Spline Sans Mono
+├── fonts.css             # self-hosted Plus Jakarta Sans and Instrument Sans
 └── app/
     ├── content/          # all copy: UI dictionaries, Feel and Reflect questions, emotions
     ├── core/             # storage, theme, language, motion, question deck, animation loop

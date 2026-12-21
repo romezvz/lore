@@ -10,28 +10,28 @@
 @layer base {
   :root {
     color-scheme: light;
-    --color-background: 247 247 245;
-    --color-surface: 255 255 255;
-    --color-surface-secondary: 239 239 236;
+    --color-background: 249 246 240;
+    --color-surface: 255 253 249;
+    --color-surface-secondary: 241 236 227;
     --color-primary: 23 23 23;
     --color-on-primary: 245 245 242;
     --color-on-surface: 23 23 23;
-    --color-muted: 102 102 102;
-    --color-border: 229 229 226;
+    --color-muted: 107 101 92;
+    --color-border: 231 225 214;
     /* Eyes and mouths of the LORE Faces take the colour of what the face sits on. */
     --cutout: var(--color-surface);
   }
 
   .dark {
     color-scheme: dark;
-    --color-background: 18 18 18;
-    --color-surface: 28 28 28;
-    --color-surface-secondary: 37 37 37;
+    --color-background: 22 20 18;
+    --color-surface: 33 30 26;
+    --color-surface-secondary: 43 39 34;
     --color-primary: 245 245 242;
     --color-on-primary: 23 23 23;
     --color-on-surface: 245 245 242;
-    --color-muted: 163 163 163;
-    --color-border: 48 48 48;
+    --color-muted: 168 160 150;
+    --color-border: 56 51 45;
   }
 
   html {
@@ -88,9 +88,9 @@
     @apply focus-ring inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-on-surface transition-colors duration-state-change ease-state-change;
   }
 
-  /* Small uppercase mono label (section names, page labels). */
+  /* Small uppercase label (section names, page labels). */
   .eyebrow {
-    @apply font-mono text-label-sm uppercase;
+    @apply font-sans text-label-sm uppercase tracking-[0.08em];
   }
 
   /* Page frame shared by every screen: Stitch margins per breakpoint, full height. */

@@ -57,13 +57,13 @@ import { Wordmark } from '../ui/wordmark';
                 aria-hidden="true"
               >
                 @if (option !== 'dark') {
-                  <span class="preview bg-[#F7F7F5]" [class.w-1/2]="option === 'system'">
+                  <span class="preview bg-[#F9F6F0]" [class.w-1/2]="option === 'system'">
                     <span class="h-1.5 w-8 max-w-full rounded-full bg-[#171717]"></span>
                     <span class="h-1 w-5 max-w-full rounded-full bg-[#E5E5E2]"></span>
                   </span>
                 }
                 @if (option !== 'light') {
-                  <span class="preview bg-[#121212]" [class.w-1/2]="option === 'system'">
+                  <span class="preview bg-[#161412]" [class.w-1/2]="option === 'system'">
                     <span class="h-1.5 w-8 max-w-full rounded-full bg-[#F5F5F2]"></span>
                     <span class="h-1 w-5 max-w-full rounded-full bg-[#303030]"></span>
                   </span>
@@ -140,7 +140,7 @@ import { Wordmark } from '../ui/wordmark';
         <div class="flex items-center justify-between">
           <app-wordmark class="h-4" />
           <span
-            class="font-mono text-label-sm"
+            class="text-label-sm tabular-nums"
             [attr.aria-label]="t.settings.version + ' ' + version"
             >v{{ version }}</span
           >

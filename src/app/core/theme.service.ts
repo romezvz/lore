@@ -9,7 +9,7 @@ export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 /** Plain string (not JSON), also read by the inline script in index.html. */
 export const THEME_STORAGE_KEY = `${STORAGE_PREFIX}theme`;
 /** Browser UI colour per theme (`background` token). */
-const THEME_COLOR = { light: '#F7F7F5', dark: '#121212' } as const;
+const THEME_COLOR = { light: '#F9F6F0', dark: '#161412' } as const;
 
 /**
  * System, light or dark appearance via the `dark` class on <html> (Tailwind `darkMode: 'class'`).
