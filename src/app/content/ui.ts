@@ -54,6 +54,7 @@ const en = {
     back: 'Back home',
   },
   landing: {
+    description: 'Name how you feel.\nPlay without goals. Reflect without writing.',
     cta: 'Find your calm',
     free: 'Free. No account needed.',
     signature: 'Made by ROMEZVZ',
@@ -181,6 +182,7 @@ const es: Dictionary = {
     back: 'Volver al inicio',
   },
   landing: {
+    description: 'Ponle nombre a lo que sientes.\nJuega sin metas. Reflexiona sin escribir.',
     cta: 'Encuentra la calma',
     free: 'Gratis. Sin cuenta.',
     signature: 'Creado por ROMEZVZ',
@@ -306,6 +308,7 @@ const ca: Dictionary = {
     back: 'Torna a l’inici',
   },
   landing: {
+    description: 'Posa nom al que sents. Juga sense metes. Reflexiona sense escriure.',
     cta: 'Troba la calma',
     free: 'Gratis. Sense compte.',
     signature: 'Creat per ROMEZVZ',

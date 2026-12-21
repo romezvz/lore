@@ -22,7 +22,7 @@ import { LivingBreath } from './living-breath';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:
-      'page min-h-svh [--size:clamp(168px,min(84vw,100svh-412px),460px)] lg:[--size:clamp(280px,min(45vw,100svh-176px),580px)]',
+      'page min-h-svh [--size:clamp(168px,min(84vw,100svh-436px),460px)] lg:[--size:clamp(280px,min(45vw,100svh-176px),580px)]',
   },
   template: `
     @let t = i18n.t();
@@ -80,7 +80,9 @@ import { LivingBreath } from './living-breath';
         >
           {{ t.tagline }}
         </h1>
-        <p class="mt-3 text-body-lg text-muted lg:mt-5">{{ t.philosophy }}</p>
+        <p class="mt-3 whitespace-pre-line text-balance text-body-lg text-muted lg:mt-5">
+          {{ l.description }}
+        </p>
         <a
           [href]="homePath"
           class="btn-primary mt-[clamp(20px,3.3svh,28px)] min-h-[52px] w-full gap-2 md:w-auto lg:mt-10 lg:min-h-14 lg:px-10 lg:text-[16px]"
