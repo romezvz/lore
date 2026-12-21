@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { LanguageService } from '../core/language.service';
-import { MotionService } from '../core/motion.service';
 import { Landing } from './landing';
 
 describe('Landing', () => {
@@ -27,16 +26,24 @@ describe('Landing', () => {
     expect(document.title).toBe('LORE — Un petit espai per a tu.');
   });
 
-  it('pauses the breath, and offers no control when motion is reduced', async () => {
+  it('pauses the breath', async () => {
     const { fixture, root } = await render();
     const control = () => root.querySelector<HTMLButtonElement>('app-living-breath button');
     control()!.click();
     await fixture.whenStable();
     expect(root.querySelector('.breath')?.classList.contains('paused')).toBe(true);
     expect(control()!.getAttribute('aria-label')).toBe('Play the animation');
+  });
 
-    TestBed.inject(MotionService).set('reduced');
-    await fixture.whenStable();
-    expect(control()).toBeNull();
+  it('offers no pause control when the device reduces motion', async () => {
+    const real = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('reduced-motion'),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
+    const { root } = await render();
+    window.matchMedia = real;
+    expect(root.querySelector('app-living-breath button')).toBeNull();
   });
 });

@@ -67,5 +67,18 @@ module.exports = {
       },
     },
   },
-  plugins: [require('@tailwindcss/forms')],
+  plugins: [
+    require('@tailwindcss/forms'),
+    // Where the footer shows (not on low desktop windows nor on phones held sideways), and the low
+    // phones where it takes less room.
+    ({ addVariant }) =>
+      addVariant('foot', [
+        '@media (min-height: 701px), (max-width: 1023px) and (min-height: 501px)',
+      ]),
+    ({ addVariant }) =>
+      addVariant(
+        'low',
+        '@media (max-width: 1023px) and (min-height: 501px) and (max-height: 700px)',
+      ),
+  ],
 };

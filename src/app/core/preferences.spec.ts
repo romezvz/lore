@@ -21,13 +21,18 @@ describe('preferences', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
-  it('applies and saves reduced motion', () => {
+  it('follows the reduced motion of the device', () => {
+    const real = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('reduced-motion'),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
     const motion = TestBed.inject(MotionService);
-    motion.set('reduced');
     TestBed.tick();
+    window.matchMedia = real;
     expect(motion.reduced()).toBe(true);
     expect(document.documentElement.classList.contains('reduce-motion')).toBe(true);
-    expect(localStorage.getItem('lore-motion')).toBe('reduced');
   });
 
   it('switches language instantly and saves it', () => {

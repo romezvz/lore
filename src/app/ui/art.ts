@@ -56,9 +56,23 @@ export type ArtName = 'play' | 'reflect' | 'orbit' | 'flow' | 'balance' | Reflec
         </svg>
       }
       @case ('reflect') {
+        <!-- Phones: two shapes in the square the other cards use. From 768 px, the whole line. -->
+        <svg viewBox="0 0 120 120" class="block h-full w-full overflow-visible md:hidden">
+          <circle
+            cx="40"
+            cy="60"
+            r="32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            opacity="0.3"
+          />
+          <circle cx="40" cy="60" r="18" fill="currentColor" opacity="0.2" class="soft-pulse" />
+          <circle cx="94" cy="60" r="22" fill="currentColor" opacity="0.9" class="soft-pulse" />
+        </svg>
         <svg
           viewBox="0 0 300 76"
-          class="block h-full w-full overflow-visible"
+          class="hidden h-full w-full overflow-visible md:block"
           preserveAspectRatio="xMinYMid meet"
         >
           <circle

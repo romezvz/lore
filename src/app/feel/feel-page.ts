@@ -9,7 +9,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { EMOTIONS, Emotion } from '../content/emotions';
 import { FEEL_QUESTIONS } from '../content/feel-questions';
 import { Deck } from '../core/deck';
@@ -22,20 +21,20 @@ import { PageHeader } from '../ui/page-header';
 /**
  * Feel (Stitch feel_emotion_selection_* and feel_selected_emotion_*). Nine faces of equal weight;
  * choosing one shows a contextual question, another question on request (random, never the same
- * twice in a row), and a way back to all emotions or Home.
+ * twice in a row), and one way back, to all emotions.
  *
  * Privacy: the chosen emotion lives in memory only. It is not in the URL (so it never lands in the
  * browser history) and nothing is written to storage.
  */
 @Component({
   selector: 'app-feel-page',
-  imports: [RouterLink, Face, Icon, PageHeader],
+  imports: [Face, Icon, PageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page' },
   template: `
     @let t = i18n.t();
     @if (selected(); as emotion) {
-      <header class="flex min-h-11 items-center justify-between gap-4">
+      <header class="flex min-h-11 items-center">
         <button
           type="button"
           (click)="clear()"
@@ -44,13 +43,6 @@ import { PageHeader } from '../ui/page-header';
           <app-icon name="back" class="size-[18px]" />
           <span>{{ t.feel.allEmotions }}</span>
         </button>
-        <a
-          [routerLink]="homePath"
-          [attr.aria-label]="t.common.home"
-          class="icon-btn text-muted hover:bg-surface-secondary hover:text-on-surface"
-        >
-          <app-icon name="close" class="size-5" />
-        </a>
       </header>
 
       <section
@@ -77,14 +69,9 @@ import { PageHeader } from '../ui/page-header';
             }
           </div>
         </div>
-        <div class="flex flex-col items-center gap-2 pt-2">
-          <button type="button" class="btn-primary" (click)="another()">
-            {{ t.common.anotherQuestion }}
-          </button>
-          <button type="button" class="btn-quiet" (click)="clear()">
-            {{ t.feel.chooseAnother }}
-          </button>
-        </div>
+        <button type="button" class="btn-primary mt-2" (click)="another()">
+          {{ t.common.anotherQuestion }}
+        </button>
       </section>
     } @else {
       <app-page-header [back]="homePath" [backLabel]="t.common.home">
@@ -92,9 +79,9 @@ import { PageHeader } from '../ui/page-header';
       </app-page-header>
 
       <section
-        class="mx-auto flex w-full max-w-[560px] flex-1 animate-surface-enter flex-col gap-6 pt-6 md:gap-8 md:pt-8 lg:justify-center lg:gap-[clamp(32px,5.4dvh,56px)]"
+        class="mx-auto flex w-full max-w-[560px] flex-1 animate-surface-enter flex-col justify-center gap-6 pt-6 md:gap-8 md:pt-8 lg:gap-[clamp(32px,5.4dvh,56px)]"
       >
-        <div class="flex flex-col gap-1 lg:text-center">
+        <div class="flex flex-col gap-1 md:text-center">
           <h1
             #title
             tabindex="-1"
@@ -104,7 +91,7 @@ import { PageHeader } from '../ui/page-header';
           </h1>
           <p class="text-body-md text-muted lg:text-body-lg">{{ t.feel.subtitle }}</p>
         </div>
-        <ul class="grid flex-1 content-center lg:flex-none grid-cols-3 gap-2 md:gap-4">
+        <ul class="grid grid-cols-3 gap-2 md:gap-4">
           @for (emotion of emotions; track emotion) {
             <li>
               <button

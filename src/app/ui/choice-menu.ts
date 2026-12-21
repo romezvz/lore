@@ -20,9 +20,9 @@ const DESKTOP = '(min-width: 768px)';
 const GAP = 8;
 
 /**
- * The compact selector approved in Stitch (Reflect categories, Settings language). One native
+ * The compact selector approved in Stitch (Reflect categories, language). One native
  * modal <dialog>: below 768 px it is a floating sheet at the bottom of the screen; from 768 px it
- * opens as a popover anchored under its trigger. The dialog gives focus trapping, Escape and
+ * opens as a popover under its trigger, aligned to its right edge. The dialog gives focus trapping, Escape and
  * focus return for free; arrow keys, Home and End move between options. The parent owns the
  * trigger and calls `open(trigger)`.
  */
@@ -69,8 +69,6 @@ export class ChoiceMenu<T extends string> {
   readonly label = input.required<string>();
   readonly options = input.required<readonly ChoiceOption<T>[]>();
   readonly value = input.required<T>();
-  /** Popover alignment under the trigger (tablet and desktop). */
-  readonly align = input<'center' | 'end'>('center');
   readonly choose = output<T>();
 
   readonly isOpen = signal(false);
@@ -139,12 +137,9 @@ export class ChoiceMenu<T extends string> {
       return;
     }
     const rect = trigger.getBoundingClientRect();
-    const width = this.align() === 'end' ? 220 : 240;
-    const left =
-      this.align() === 'end' ? rect.right - width : rect.left + rect.width / 2 - width / 2;
-    const maxLeft = (this.view?.innerWidth ?? width) - width - GAP;
+    const width = 220;
     style.cssText =
       `position:fixed;margin:0;width:${width}px;top:${Math.round(rect.bottom + GAP)}px;` +
-      `left:${Math.round(Math.min(Math.max(GAP, left), maxLeft))}px;`;
+      `left:${Math.round(rect.right - width)}px;`;
   }
 }

@@ -1,6 +1,6 @@
 # LORE — end-to-end checks
 
-93 checks in an installed Chrome, driven by [puppeteer-core](https://pptr.dev): the landing (its animation through a whole cycle, pause, preferences carried to the app, installed app), routes and reloads, the 404 page, Feel, Play (Orbit, Flow and Balance with mouse, touch and keyboard), Reflect, Settings, persistence, three languages, privacy (only `lore-*` keys, no cookies, no external requests), reduced motion, no horizontal scroll from 320 to 1920 px, focus and accessible names, and a clean console.
+94 checks in an installed Chrome, driven by [puppeteer-core](https://pptr.dev): the landing (its animation through a whole cycle, pause, preferences carried to the app, installed app), the footer and its install action (iPhone steps, Android dialog), routes and reloads, the 404 page, Feel, Play (Orbit, Flow and Balance with mouse, touch and keyboard), Reflect, language and theme, persistence, three languages, privacy (only `lore-*` keys, no cookies, no external requests), reduced motion, no horizontal scroll from 320 to 1920 px, focus and accessible names, and a clean console.
 
 [`serve.cjs`](serve.cjs) is a small local stand-in for Cloudflare Workers static assets. It serves the production build with the rules from [`public/_headers`](../public/_headers) (Content Security Policy included), compression and the app's not-found mode, so a local run tests the same thing as production.
 

@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { LANG_OPTIONS } from '../content/ui';
 import { LanguageService } from '../core/language.service';
 import { HOME_PATH } from '../core/navigation';
-import { ThemeService } from '../core/theme.service';
-import { ChoiceMenu } from '../ui/choice-menu';
 import { Icon } from '../ui/icon';
+import { Preferences } from '../ui/preferences';
 import { Wordmark } from '../ui/wordmark';
 import { LivingBreath } from './living-breath';
 
@@ -18,7 +16,7 @@ import { LivingBreath } from './living-breath';
  */
 @Component({
   selector: 'app-root',
-  imports: [ChoiceMenu, Icon, LivingBreath, Wordmark],
+  imports: [Icon, LivingBreath, Preferences, Wordmark],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:
@@ -29,39 +27,7 @@ import { LivingBreath } from './living-breath';
     @let l = t.landing;
     <header class="flex items-center justify-between pt-1">
       <app-wordmark class="h-[19px] md:h-[22px]" />
-      <div class="-mr-3 flex items-center">
-        <button
-          #langTrigger
-          type="button"
-          aria-haspopup="menu"
-          [attr.aria-expanded]="langMenu.isOpen()"
-          [attr.aria-label]="t.settings.language + ': ' + i18n.lang().toUpperCase()"
-          (click)="langMenu.open(langTrigger)"
-          class="focus-ring inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-label-md font-semibold transition-colors duration-state-change hover:bg-surface-secondary"
-        >
-          <span>{{ i18n.lang().toUpperCase() }}</span>
-          <app-icon name="expand" class="size-4 text-muted" />
-        </button>
-        <app-choice-menu
-          #langMenu
-          align="end"
-          [label]="t.settings.language"
-          [options]="languages"
-          [value]="i18n.lang()"
-          (choose)="i18n.set($event)"
-        />
-        @let themeLabel = theme.dark() ? l.toLight : l.toDark;
-        <button
-          type="button"
-          (click)="theme.toggle()"
-          [attr.aria-label]="themeLabel"
-          [title]="themeLabel"
-          class="icon-btn hover:bg-surface-secondary"
-          data-theme-toggle
-        >
-          <app-icon [name]="theme.dark() ? 'sun' : 'moon'" class="size-5" />
-        </button>
-      </div>
+      <app-preferences />
     </header>
 
     <main
@@ -96,9 +62,7 @@ import { LivingBreath } from './living-breath';
 })
 export class Landing {
   protected readonly i18n = inject(LanguageService);
-  protected readonly theme = inject(ThemeService);
   protected readonly homePath = HOME_PATH;
-  protected readonly languages = LANG_OPTIONS;
 
   constructor() {
     const title = inject(Title);

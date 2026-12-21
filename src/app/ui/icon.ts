@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type IconName =
-  'back' | 'forward' | 'tune' | 'close' | 'expand' | 'check' | 'sun' | 'moon' | 'pause' | 'play';
+export type IconName = 'back' | 'forward' | 'expand' | 'check' | 'sun' | 'moon' | 'pause' | 'play';
 
 /**
  * Sun, moon and chevron are Lucide (ISC), shared with PROOF and AXIS. The rest of the
@@ -29,14 +28,6 @@ export type IconName =
         }
         @case ('forward') {
           <path d="M5 12h14M13 6l6 6-6 6" />
-        }
-        @case ('tune') {
-          <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-          <circle cx="15" cy="7" r="2" />
-          <circle cx="9" cy="17" r="2" />
-        }
-        @case ('close') {
-          <path d="M6 6l12 12M18 6L6 18" />
         }
         @case ('expand') {
           <path d="m6 9 6 6 6-6" />

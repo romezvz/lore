@@ -55,7 +55,7 @@
   }
 }
 
-/* Reduced motion (system setting or Settings → Motion → Reduced): `reduce-motion` on <html>. */
+/* Reduced motion (device setting): `reduce-motion` on <html>. */
 .reduce-motion *,
 .reduce-motion *::before,
 .reduce-motion *::after {
@@ -79,7 +79,7 @@
     @apply focus-ring inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-4 font-sans text-label-md text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-secondary lg:px-6;
   }
 
-  /* Text-only action (Choose another emotion). */
+  /* Text-only action (landing signature). */
   .btn-quiet {
     @apply focus-ring inline-flex min-h-11 items-center justify-center rounded-full px-6 font-sans text-label-md text-muted transition-colors duration-state-change ease-state-change hover:text-on-surface;
   }
@@ -109,10 +109,34 @@
     }
   }
 
+  /* Home and Play: the footer (ui/site-footer.ts) ends the page, closer to it on low phones. */
+  .page:has(> app-site-footer) {
+    @apply foot:pb-0;
+  }
+  .page > app-site-footer {
+    @apply low:-mt-5;
+  }
+
   /* Play stages (Orbit, Flow, Balance). */
   .stage {
     @apply focus-ring relative w-full max-w-[780px] touch-none select-none overflow-hidden rounded-xl border border-border bg-surface;
     height: clamp(300px, 58dvh, 540px);
+  }
+  /* Upright tablets: a taller, almost square stage. */
+  @media (min-width: 768px) and (orientation: portrait) {
+    .stage {
+      height: clamp(300px, 100dvh - 320px, 700px);
+    }
+  }
+  /* Phones: the stage takes what the header, name and hint (200px) leave free. */
+  @media (max-width: 767px) {
+    .stage {
+      height: clamp(
+        300px,
+        100dvh - 200px - env(safe-area-inset-top) - env(safe-area-inset-bottom),
+        640px
+      );
+    }
   }
 }
 

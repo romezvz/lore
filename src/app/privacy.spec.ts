@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { FeelPage } from './feel/feel-page';
 import { ReflectPage } from './reflect/reflect-page';
 
-/** LORE must never persist emotional content: only the three preference keys may exist. */
+/** LORE must never persist emotional content: only the two preference keys may exist. */
 describe('privacy', () => {
   beforeEach(() => {
     localStorage.clear();

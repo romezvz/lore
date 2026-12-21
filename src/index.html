@@ -37,17 +37,22 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
-      // Saved theme (`lore-theme`: light, dark or system), language (`lore-lang`) and motion
-      // (`lore-motion`: system or reduced), applied before first paint. Mirrors ThemeService,
-      // LanguageService and MotionService.
+      // The browser may offer to install the app before it has started: kept for InstallService.
+      addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        window.installEvent = event;
+      });
+    </script>
+    <script>
+      // Saved theme (`lore-theme`: light, dark or system), language (`lore-lang`) and the
+      // device's reduced motion, applied before first paint. Mirrors ThemeService, LanguageService
+      // and MotionService.
       (function () {
         var theme = 'system';
         var lang = 'en';
-        var motion = 'system';
         try {
           theme = localStorage.getItem('lore-theme') || 'system';
           lang = localStorage.getItem('lore-lang') || 'en';
-          motion = localStorage.getItem('lore-motion') || 'system';
         } catch (e) {
           // Storage unavailable: follow the system, in English.
         }
@@ -59,7 +64,7 @@
           root.classList.add('dark');
           document.querySelector('meta[name="theme-color"]').setAttribute('content', '#161412');
         }
-        if (motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches)
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches)
           root.classList.add('reduce-motion');
         if (lang === 'es' || lang === 'ca') root.lang = lang;
       })();

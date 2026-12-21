@@ -11,7 +11,8 @@ import { PageHeader } from '../ui/page-header';
 
 /**
  * Reflect (Stitch reflect_*, state_reflect_selector_open, state_reflect_question_changed): one
- * question at a time from five categories, chosen with the compact selector approved in Stitch.
+ * question at a time from five categories, chosen with the compact selector approved in
+ * Stitch, in the header where Play has its tools.
  * Questions come in random order and never repeat back to back. No writing, no history: nothing
  * is stored, and leaving is always one tap.
  */
@@ -23,31 +24,29 @@ import { PageHeader } from '../ui/page-header';
   template: `
     @let t = i18n.t();
     <app-page-header [back]="homePath" [backLabel]="t.common.home">
-      <span class="eyebrow text-muted">{{ t.names.reflect }}</span>
+      <div class="flex min-w-0">
+        <button
+          #trigger
+          type="button"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="menu.isOpen()"
+          [attr.aria-label]="t.reflect.category + ': ' + t.reflect.categories[category()]"
+          (click)="menu.open(trigger)"
+          class="focus-ring inline-flex min-h-11 max-w-full items-center gap-1 rounded-full border bg-surface px-4 py-1 text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-secondary lg:px-6"
+          [class]="menu.isOpen() ? 'border-primary bg-surface-secondary' : 'border-border'"
+        >
+          <span>{{ t.reflect.categories[category()] }}</span>
+          <app-icon name="expand" class="size-[18px] text-muted" />
+        </button>
+        <app-choice-menu
+          #menu
+          [label]="t.reflect.chooseCategory"
+          [options]="options()"
+          [value]="category()"
+          (choose)="setCategory($event)"
+        />
+      </div>
     </app-page-header>
-
-    <div class="flex justify-center pt-2">
-      <button
-        #trigger
-        type="button"
-        aria-haspopup="menu"
-        [attr.aria-expanded]="menu.isOpen()"
-        [attr.aria-label]="t.reflect.category + ': ' + t.reflect.categories[category()]"
-        (click)="menu.open(trigger)"
-        class="focus-ring inline-flex min-h-11 max-w-full items-center gap-1 rounded-full border bg-surface px-4 py-1 text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-secondary lg:px-6"
-        [class]="menu.isOpen() ? 'border-primary bg-surface-secondary' : 'border-border'"
-      >
-        <span>{{ t.reflect.categories[category()] }}</span>
-        <app-icon name="expand" class="size-[18px] text-muted" />
-      </button>
-      <app-choice-menu
-        #menu
-        [label]="t.reflect.chooseCategory"
-        [options]="options()"
-        [value]="category()"
-        (choose)="setCategory($event)"
-      />
-    </div>
 
     <section
       class="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center justify-center gap-8 py-4 text-center lg:gap-12 lg:py-6"

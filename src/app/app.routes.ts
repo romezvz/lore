@@ -40,11 +40,8 @@ export const routes: Routes = [
     title: 'reflect' satisfies TitleKey,
     loadComponent: () => import('./reflect/reflect-page').then((m) => m.ReflectPage),
   },
-  {
-    path: 'settings',
-    title: 'settings' satisfies TitleKey,
-    loadComponent: () => import('./settings/settings-page').then((m) => m.SettingsPage),
-  },
+  // Settings was a screen until 2026-12-21; its address keeps working.
+  { path: 'settings', redirectTo: 'home' },
   {
     path: '**',
     title: 'notFound' satisfies TitleKey,

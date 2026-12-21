@@ -13,7 +13,7 @@ import { Icon } from '../ui/icon';
  * a mouse, with keyboard focus or while paused.
  *
  * At full breath the widest circle just fits the host, so nothing is ever clipped. With reduced
- * motion (system or Settings) the circles rest half open. The parent sets the size in `--size`.
+ * motion (device setting) the circles rest half open. The parent sets the size in `--size`.
  */
 @Component({
   selector: 'app-living-breath',

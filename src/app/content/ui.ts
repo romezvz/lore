@@ -3,8 +3,7 @@ import { Emotion, ReflectCategory } from './emotions';
 /**
  * Interface copy in English (default), Spanish and Catalan. Voice from the Stitch design system:
  * quiet, warm, unhurried, sentence case, never clinical. The experience names (Feel, Play,
- * Reflect, Orbit, Flow, Balance) are product names and stay in English, as in the Stitch Settings
- * copy. Questions live in feel-questions.ts and reflect-questions.ts.
+ * Reflect, Orbit, Flow, Balance) are product names and stay in English, as in Stitch. Questions live in feel-questions.ts and reflect-questions.ts.
  */
 
 export const LANGS = ['en', 'es', 'ca'] as const;
@@ -12,7 +11,7 @@ export type Lang = (typeof LANGS)[number];
 
 export const LANG_NAMES: Record<Lang, string> = { en: 'English', es: 'Español', ca: 'Català' };
 
-/** The languages as the compact selector takes them (landing and Settings). */
+/** The languages as the compact selector takes them (landing and Home). */
 export const LANG_OPTIONS = LANGS.map((value) => ({ value, label: LANG_NAMES[value] }));
 
 const NAMES = {
@@ -36,13 +35,14 @@ const en = {
     flow: 'Flow — LORE',
     balance: 'Balance — LORE',
     reflect: 'Reflect — LORE',
-    settings: 'Settings — LORE',
     notFound: 'Page not found — LORE',
   },
   common: {
     skip: 'Skip to content',
     home: 'Home',
-    settings: 'Settings',
+    language: 'Language',
+    toLight: 'Switch to light theme',
+    toDark: 'Switch to dark theme',
     close: 'Close',
     anotherQuestion: 'Another question',
     reset: 'Reset',
@@ -53,6 +53,16 @@ const en = {
     text: 'This address doesn’t exist. Your little space is one tap away.',
     back: 'Back home',
   },
+  install: {
+    action: 'Install the app',
+    title: 'Add LORE to your home screen',
+    steps: [
+      { title: 'Tap Share', note: 'In the browser bar or under •••' },
+      { title: 'Add to Home Screen', note: 'Scroll down the list if you don’t see it' },
+      { title: 'Tap Add', note: 'LORE will open like an app' },
+    ],
+    done: 'Got it',
+  },
   landing: {
     description: 'Name how you feel. Play without goals.\nReflect without writing.',
     cta: 'Find your calm',
@@ -61,8 +71,6 @@ const en = {
     signature: 'Made by ROMEZVZ',
     pause: 'Pause the animation',
     play: 'Play the animation',
-    toLight: 'Switch to light theme',
-    toDark: 'Switch to dark theme',
   },
   home: {
     feel: 'How are you feeling?',
@@ -73,7 +81,6 @@ const en = {
     title: 'How are you feeling?',
     subtitle: 'Choose whatever resonates right now.',
     allEmotions: 'All emotions',
-    chooseAnother: 'Choose another emotion',
     emotions: {
       happy: 'Happy',
       calm: 'Calm',
@@ -129,26 +136,6 @@ const en = {
       curiosity: 'Curiosity',
     } satisfies Record<ReflectCategory, string>,
   },
-  settings: {
-    title: 'Settings',
-    appearance: 'Appearance',
-    system: 'System',
-    light: 'Light',
-    dark: 'Dark',
-    language: 'Language',
-    appLanguage: 'App language',
-    motion: 'Motion',
-    motionSystemDesc: 'Follows your device accessibility preference.',
-    reduced: 'Reduced',
-    motionReducedDesc:
-      'Minimizes non-essential animations while keeping Feel, Play, and Reflect functional.',
-    about: 'About',
-    version: 'Version',
-    privacy: 'No accounts. No tracking. Your moments are yours.',
-    localNote:
-      'Only application preferences are stored locally. Emotional selections, reflections, and Play interactions are not saved.',
-    licenses: 'Fonts and licenses',
-  },
 };
 
 export type Dictionary = typeof en;
@@ -165,13 +152,14 @@ const es: Dictionary = {
     flow: 'Flow — LORE',
     balance: 'Balance — LORE',
     reflect: 'Reflect — LORE',
-    settings: 'Ajustes — LORE',
     notFound: 'Página no encontrada — LORE',
   },
   common: {
     skip: 'Saltar al contenido',
     home: 'Inicio',
-    settings: 'Ajustes',
+    language: 'Idioma',
+    toLight: 'Cambiar al tema claro',
+    toDark: 'Cambiar al tema oscuro',
     close: 'Cerrar',
     anotherQuestion: 'Otra pregunta',
     reset: 'Reiniciar',
@@ -182,6 +170,16 @@ const es: Dictionary = {
     text: 'Esta dirección no existe. Tu pequeño espacio está a un toque.',
     back: 'Volver al inicio',
   },
+  install: {
+    action: 'Instalar la app',
+    title: 'Añade LORE a tu inicio',
+    steps: [
+      { title: 'Pulsa Compartir', note: 'En la barra del navegador o en •••' },
+      { title: 'Añadir a pantalla de inicio', note: 'Baja por la lista si no aparece' },
+      { title: 'Pulsa Añadir', note: 'LORE se abrirá como una app' },
+    ],
+    done: 'Entendido',
+  },
   landing: {
     description: 'Ponle nombre a lo que sientes.\nJuega sin metas. Reflexiona sin escribir.',
     cta: 'Encuentra la calma',
@@ -190,8 +188,6 @@ const es: Dictionary = {
     signature: 'Creado por ROMEZVZ',
     pause: 'Pausar la animación',
     play: 'Reproducir la animación',
-    toLight: 'Cambiar al tema claro',
-    toDark: 'Cambiar al tema oscuro',
   },
   home: {
     feel: '¿Cómo te sientes?',
@@ -202,7 +198,6 @@ const es: Dictionary = {
     title: '¿Cómo te sientes?',
     subtitle: 'Elige lo que más resuene contigo ahora.',
     allEmotions: 'Todas las emociones',
-    chooseAnother: 'Elegir otra emoción',
     emotions: {
       happy: 'Alegría',
       calm: 'Calma',
@@ -258,26 +253,6 @@ const es: Dictionary = {
       curiosity: 'Curiosidad',
     },
   },
-  settings: {
-    title: 'Ajustes',
-    appearance: 'Apariencia',
-    system: 'Sistema',
-    light: 'Claro',
-    dark: 'Oscuro',
-    language: 'Idioma',
-    appLanguage: 'Idioma de la app',
-    motion: 'Movimiento',
-    motionSystemDesc: 'Sigue la preferencia de accesibilidad de tu dispositivo.',
-    reduced: 'Reducido',
-    motionReducedDesc:
-      'Reduce las animaciones no esenciales y mantiene Feel, Play y Reflect en funcionamiento.',
-    about: 'Acerca de',
-    version: 'Versión',
-    privacy: 'Sin cuentas. Sin rastreo. Tus momentos son tuyos.',
-    localNote:
-      'Solo se guardan en este dispositivo las preferencias de la app. Las emociones que eliges, las reflexiones y lo que haces en Play no se guardan.',
-    licenses: 'Fuentes y licencias',
-  },
 };
 
 const ca: Dictionary = {
@@ -292,13 +267,14 @@ const ca: Dictionary = {
     flow: 'Flow — LORE',
     balance: 'Balance — LORE',
     reflect: 'Reflect — LORE',
-    settings: 'Configuració — LORE',
     notFound: 'Pàgina no trobada — LORE',
   },
   common: {
     skip: 'Salta al contingut',
     home: 'Inici',
-    settings: 'Configuració',
+    language: 'Idioma',
+    toLight: 'Canvia al tema clar',
+    toDark: 'Canvia al tema fosc',
     close: 'Tanca',
     anotherQuestion: 'Una altra pregunta',
     reset: 'Reinicia',
@@ -309,6 +285,16 @@ const ca: Dictionary = {
     text: 'Aquesta adreça no existeix. El teu petit espai és a un toc.',
     back: 'Torna a l’inici',
   },
+  install: {
+    action: 'Instal·la l’app',
+    title: 'Afegeix LORE a l’inici',
+    steps: [
+      { title: 'Toca Compartir', note: 'A la barra del navegador o a •••' },
+      { title: 'Afegir a la pantalla d’inici', note: 'Baixa per la llista si no hi surt' },
+      { title: 'Toca Afegir', note: 'LORE s’obrirà com una app' },
+    ],
+    done: 'Entesos',
+  },
   landing: {
     description: 'Posa nom al que sents. Juga sense metes. Reflexiona sense escriure.',
     cta: 'Troba la calma',
@@ -317,8 +303,6 @@ const ca: Dictionary = {
     signature: 'Creat per ROMEZVZ',
     pause: 'Posa en pausa l’animació',
     play: 'Reprodueix l’animació',
-    toLight: 'Canvia al tema clar',
-    toDark: 'Canvia al tema fosc',
   },
   home: {
     feel: 'Com et sents?',
@@ -329,7 +313,6 @@ const ca: Dictionary = {
     title: 'Com et sents?',
     subtitle: 'Tria el que més ressoni amb tu ara.',
     allEmotions: 'Totes les emocions',
-    chooseAnother: 'Tria una altra emoció',
     emotions: {
       happy: 'Alegria',
       calm: 'Calma',
@@ -384,26 +367,6 @@ const ca: Dictionary = {
       gratitude: 'Gratitud',
       curiosity: 'Curiositat',
     },
-  },
-  settings: {
-    title: 'Configuració',
-    appearance: 'Aparença',
-    system: 'Sistema',
-    light: 'Clar',
-    dark: 'Fosc',
-    language: 'Idioma',
-    appLanguage: 'Idioma de l’app',
-    motion: 'Moviment',
-    motionSystemDesc: 'Segueix la preferència d’accessibilitat del dispositiu.',
-    reduced: 'Reduït',
-    motionReducedDesc:
-      'Redueix les animacions no essencials i manté Feel, Play i Reflect en funcionament.',
-    about: 'Quant a',
-    version: 'Versió',
-    privacy: 'Sense comptes. Sense seguiment. Els teus moments són teus.',
-    localNote:
-      'Només es desen en aquest dispositiu les preferències de l’app. Les emocions que tries, les reflexions i el que fas a Play no es desen.',
-    licenses: 'Tipografies i llicències',
   },
 };
 

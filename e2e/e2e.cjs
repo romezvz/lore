@@ -15,7 +15,7 @@ function defaultChrome() {
   if (process.platform === 'darwin') return '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   return '/usr/bin/google-chrome';
 }
-const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balance', '/reflect', '/settings'];
+const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/balance', '/reflect'];
 
 (async () => {
   const browser = await puppeteer.launch({
@@ -64,14 +64,9 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   await sleep(300);
   check('404 leads back home', (await path()) === '/home' && (await page.$('meta[name="robots"]')) === null);
 
-  // ---------- Home navigation (audit fix 1: settings goes to the Settings screen) ----------
-  await go('/home');
-  await page.click('a[href="/settings"]');
-  await sleep(400);
-  check('Home settings icon opens the Settings screen (no dialog)', (await path()) === '/settings' && !(await page.$('dialog[open]')));
-  await page.click('app-page-header a');
-  await sleep(300);
-  check('Settings back returns Home', (await path()) === '/home');
+  // ---------- Home navigation ----------
+  await go('/settings');
+  check('The old Settings address opens Home', (await path()) === '/home');
   for (const [href, back] of [['/feel', '/home'], ['/play', '/home'], ['/reflect', '/home']]) {
     await page.click(`a[href="${href}"]`);
     await sleep(400);
@@ -113,15 +108,18 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   }
   check('Feel "Another question" never repeats consecutively (25 clicks)', repeats === 0);
   check('Feel keeps the emotion out of the URL', (await path()) === '/feel');
-  await page.click('.btn-quiet');
+  await page.click('main header button');
   await sleep(300);
   const backFocus = await page.evaluate(() => document.activeElement?.getAttribute('data-emotion'));
-  check('Choose another emotion returns to the grid with focus on the last emotion', backFocus === 'tired');
+  check('All emotions returns to the grid with focus on the last emotion', backFocus === 'tired');
   await page.click('[data-emotion="angry"]');
+  await sleep(300);
+  check('Feel question has one way out', (await page.$$('main header a, main header button')).length === 1);
+  await page.click('main header button');
   await sleep(300);
   await page.click('a[href="/home"]');
   await sleep(300);
-  check('Feel close returns Home', (await path()) === '/home');
+  check('Feel returns Home', (await path()) === '/home');
 
   // ---------- Reflect ----------
   await go('/reflect');
@@ -149,41 +147,27 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   check('Reflect never repeats consecutively (30 clicks)', repeats === 0);
   check('Reflect has no text fields', (await page.$$('input, textarea, [contenteditable]')).length === 0);
 
-  // ---------- Settings: appearance, language, motion, persistence ----------
-  await go('/settings');
-  await page.click('[role="radio"]:nth-child(3)'); // Dark
+  // ---------- Language and theme on Home, persistence ----------
+  const pickLanguage = async (n) => {
+    await page.click('app-preferences button[aria-haspopup="menu"]');
+    await sleep(200);
+    await page.click(`dialog [role="menuitemradio"]:nth-child(${n})`);
+    await sleep(300);
+  };
+  const isDark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
+  await go('/home');
+  check('Home has no Settings link', (await page.$('a[href="/settings"]')) === null);
+  if (await isDark()) await page.click('[data-theme-toggle]');
   await sleep(200);
-  check('Appearance Dark applies instantly', await page.evaluate(() => document.documentElement.classList.contains('dark')));
-  await page.focus('[role="radiogroup"] [aria-checked="true"]');
-  await page.keyboard.press('ArrowLeft');
+  await page.click('[data-theme-toggle]');
   await sleep(200);
-  check('Appearance radio group moves with arrow keys (Dark → Light)', await page.evaluate(() => !document.documentElement.classList.contains('dark') && document.activeElement?.textContent.trim() === 'Light'));
-  await page.keyboard.press('ArrowRight');
-  await sleep(200);
-  await page.click('button[aria-haspopup="menu"]');
-  await sleep(200);
-  await page.click('dialog [role="menuitemradio"]:nth-child(2)'); // Español
-  await sleep(300);
-  check('Language Español applies instantly', (await text('app-page-header a span')) === 'Inicio' && (await page.evaluate(() => document.documentElement.lang)) === 'es');
-  await page.click('[role="radiogroup"][aria-labelledby="motion-label"] [role="radio"]:nth-child(2)'); // Reduced
-  await sleep(200);
-  check('Motion Reduced applies instantly', await page.evaluate(() => document.documentElement.classList.contains('reduce-motion')));
+  check('Theme applies instantly', await isDark());
+  await pickLanguage(2); // Español
+  check('Language Español applies instantly', (await text('h1')) === 'Un pequeño espacio para ti.' && (await page.evaluate(() => document.documentElement.lang)) === 'es');
   await page.reload({ waitUntil: 'networkidle0' });
   await sleep(300);
-  const persisted = await page.evaluate(() => ({
-    dark: document.documentElement.classList.contains('dark'),
-    lang: document.documentElement.lang,
-    reduced: document.documentElement.classList.contains('reduce-motion'),
-    keys: Object.keys(localStorage).sort(),
-  }));
-  check('Preferences persist after reload', persisted.dark && persisted.lang === 'es' && persisted.reduced, JSON.stringify(persisted));
-  await go('/home');
-  check('Spanish Home copy', (await text('h1')) === 'Un pequeño espacio para ti.');
-  await go('/settings');
-  await page.click('button[aria-haspopup="menu"]');
-  await sleep(200);
-  await page.click('dialog [role="menuitemradio"]:nth-child(3)'); // Català
-  await sleep(300);
+  check('Preferences persist after reload', (await isDark()) && (await text('h1')) === 'Un pequeño espacio para ti.');
+  await pickLanguage(3); // Català
   await go('/feel');
   check('Català Feel copy', (await text('h1')) === 'Com et sents?');
   await page.click('[data-emotion="happy"]');
@@ -192,15 +176,7 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   // Switch language while a question is on screen: it should translate in place.
   await page.evaluate(() => localStorage.setItem('lore-lang', 'en'));
   check('Català question shown', /\?$/.test(caQuestion) && !/[¿]/.test(caQuestion), caQuestion);
-  // Reset preferences to defaults through the UI.
-  await go('/settings');
-  await page.click('[role="radio"]:nth-child(1)'); // System
-  await page.click('[role="radiogroup"][aria-labelledby="motion-label"] [role="radio"]:nth-child(1)');
-  await page.click('button[aria-haspopup="menu"]');
-  await sleep(200);
-  await page.click('dialog [role="menuitemradio"]:nth-child(1)');
-  await sleep(300);
-  check('Version shown in About', (await page.content()).includes('v1.0.0'));
+  await page.evaluate(() => localStorage.clear());
   const licenses = await page.goto(BASE + '/licenses.txt');
   check('Licenses file served', licenses.status() === 200 && (await licenses.text()).includes('Open Font License'));
 
@@ -211,7 +187,7 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
     cookies: document.cookie,
     idb: (await indexedDB.databases?.())?.map((d) => d.name) ?? [],
   }));
-  const allowed = ['lore-lang', 'lore-motion', 'lore-theme'];
+  const allowed = ['lore-lang', 'lore-theme'];
   check('Only preference keys in localStorage; no cookies, session or IndexedDB', storage.local.every((k) => allowed.includes(k)) && storage.session === 0 && storage.cookies === '' && storage.idb.length === 0, JSON.stringify(storage));
 
   // ---------- Orbit ----------
@@ -379,8 +355,8 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   await go('/reflect');
   await page.click('button[aria-haspopup="menu"]');
   await sleep(200);
-  const pop = await page.evaluate(() => { const t = document.querySelector('button[aria-haspopup="menu"]').getBoundingClientRect(); const d = document.querySelector('dialog').getBoundingClientRect(); return { below: Math.round(d.top - t.bottom), centred: Math.round(d.left + d.width / 2 - (t.left + t.width / 2)), width: Math.round(d.width) }; });
-  check('Reflect selector is an anchored popover on desktop', pop.below > 0 && pop.below < 20 && Math.abs(pop.centred) < 2 && pop.width === 240, JSON.stringify(pop));
+  const pop = await page.evaluate(() => { const t = document.querySelector('button[aria-haspopup="menu"]').getBoundingClientRect(); const d = document.querySelector('dialog').getBoundingClientRect(); return { below: Math.round(d.top - t.bottom), right: Math.round(d.right - t.right), width: Math.round(d.width) }; });
+  check('Reflect selector is an anchored popover on desktop', pop.below > 0 && pop.below < 20 && Math.abs(pop.right) < 2 && pop.width === 220, JSON.stringify(pop));
   await page.keyboard.press('Escape');
 
   // ---------- Accessibility basics ----------
@@ -396,12 +372,13 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   const firstTab = await page.evaluate(() => document.activeElement?.textContent.trim());
   await page.keyboard.press('Tab');
   const secondTab = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
-  check('Keyboard: skip link first, then Settings', firstTab === 'Skip to content' && secondTab === 'Settings', `${firstTab} / ${secondTab}`);
+  check('Keyboard: skip link first, then language', firstTab === 'Skip to content' && secondTab === 'Language: EN', `${firstTab} / ${secondTab}`);
   const ring = await page.evaluate(() => getComputedStyle(document.activeElement).boxShadow);
   check('Keyboard focus is visible (ring)', ring && ring !== 'none', ring);
   await page.keyboard.press('Enter');
   await sleep(400);
-  check('Keyboard: Enter on Settings opens Settings', (await path()) === '/settings');
+  check('Keyboard: Enter opens the language menu', (await page.$('dialog [role="menuitemradio"]')) !== null && (await page.evaluate(() => document.activeElement?.getAttribute('role'))) === 'menuitemradio');
+  await page.keyboard.press('Escape');
 
   // ---------- Landing ----------
   const landing = await go('/');
@@ -513,12 +490,13 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   await page.evaluate(() => { localStorage.setItem('lore-lang', 'ca'); setTimeout(() => history.back()); });
   await sleep(2500);
   check('Back returns to the landing, up to date with the app', (await path()) === '/' && (await text('h1')) === 'Un petit espai per a tu.');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('lore-motion', 'reduced'); });
+  await page.evaluate(() => localStorage.clear());
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await go('/');
   const still = await size();
   await sleep(800);
-  check('Reduced motion (Settings): the breath rests, with nothing to pause', (await size()) === still && (await page.$('app-living-breath button')) === null);
-  await page.evaluate(() => localStorage.clear());
+  check('Reduced motion: the breath rests, with nothing to pause', (await size()) === still && (await page.$('app-living-breath button')) === null);
+  await page.emulateMediaFeatures([]);
   const installed = await (await browser.createBrowserContext()).newPage();
   installed.on('pageerror', (e) => errors.push(e.message));
   await installed.evaluateOnNewDocument(() => {
@@ -530,6 +508,48 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   await installed.close();
   const manifest = await page.evaluate(() => fetch('/manifest.webmanifest').then((r) => r.json()));
   check('Manifest starts at /home and keeps its id', manifest.start_url === '/home' && manifest.id === '/');
+
+  await page.setViewport({ width: 1280, height: 800 });
+  await go('/home');
+  // ---------- Footer ----------
+  //: the signature alone where the app cannot be installed; elsewhere, also the install action
+  check('desktop footer is only the signature', await page.evaluate(() => !document.querySelector('[data-install]') && document.querySelector('app-site-footer a')?.target === '_blank'));
+  const phone = async (setup, as = null) => {
+    const p = await (await browser.createBrowserContext()).newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    if (as) await p.setUserAgent({ userAgent: as });
+    await p.setViewport({ width: 390, height: 664, isMobile: true, hasTouch: true });
+    await p.evaluateOnNewDocument(setup);
+    await p.goto(BASE + '/home', { waitUntil: 'networkidle0' });
+    await sleep(300);
+    return p;
+  };
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+  const ios = await phone(() => {}, IPHONE);
+  await ios.tap('[data-install]');
+  const steps = await ios.$eval('app-site-footer dialog', (d) => ({ open: d.open, title: d.querySelector('h2').textContent, steps: d.querySelectorAll('li').length, fits: d.getBoundingClientRect().bottom <= innerHeight && d.getBoundingClientRect().top >= 0 }));
+  check('iPhone: install explains the three steps', steps.open && steps.steps === 3 && steps.title === 'Add LORE to your home screen' && steps.fits, JSON.stringify(steps));
+  await ios.tap('app-site-footer dialog button');
+  check('the steps close and give focus back', await ios.evaluate(() => !document.querySelector('app-site-footer dialog').open && document.activeElement?.hasAttribute('data-install')));
+  await ios.close();
+  const android = await phone(() => {
+    // The browser's offer arrives before the app has started.
+    document.addEventListener('DOMContentLoaded', () => {
+      const event = new Event('beforeinstallprompt', { cancelable: true });
+      event.prompt = async () => { window.__prompted = true; };
+      event.userChoice = Promise.resolve({ outcome: 'accepted' });
+      dispatchEvent(event);
+    });
+  });
+  const offered = (await android.$('[data-install]')) !== null;
+  await android.tap('[data-install]');
+  await sleep(200);
+  check('Android: install opens the browser dialog, then only the signature stays', offered && (await android.evaluate(() => window.__prompted && !document.querySelector('[data-install]') && !!document.querySelector('app-site-footer a'))));
+  await android.close();
+  const added = await phone(() => Object.defineProperty(navigator, 'standalone', { value: true }), IPHONE);
+  check('installed: no install action', (await added.$('[data-install]')) === null && (await added.$('app-site-footer a')) !== null);
+  await added.close();
+  await page.bringToFront();
 
   // ---------- Console and network ----------
   check('No console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
