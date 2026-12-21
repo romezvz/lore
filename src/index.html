@@ -44,23 +44,20 @@
       });
     </script>
     <script>
-      // Saved theme (`lore-theme`: light, dark or system), language (`lore-lang`) and the
+      // Saved theme (`lore-theme`: light or dark, light by default), language (`lore-lang`) and the
       // device's reduced motion, applied before first paint. Mirrors ThemeService, LanguageService
       // and MotionService.
       (function () {
-        var theme = 'system';
+        var theme = null;
         var lang = 'en';
         try {
-          theme = localStorage.getItem('lore-theme') || 'system';
+          theme = localStorage.getItem('lore-theme');
           lang = localStorage.getItem('lore-lang') || 'en';
         } catch (e) {
-          // Storage unavailable: follow the system, in English.
+          // Storage unavailable: light, in English.
         }
         var root = document.documentElement;
-        var dark =
-          theme === 'dark' ||
-          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-        if (dark) {
+        if (theme === 'dark') {
           root.classList.add('dark');
           document.querySelector('meta[name="theme-color"]').setAttribute('content', '#161412');
         }

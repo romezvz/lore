@@ -28,8 +28,8 @@ LORE is a small, calm web app with three spaces: **Feel** (name how you feel and
   - **Orbit:** particles circling a centre that you pull with the pointer, touch or arrow keys.
   - **Flow:** free drawing with strokes that fade after a few seconds.
   - **Balance:** six shapes to drag and overlap, with gentle inertia.
-- **Language and theme:** English, Spanish and Catalan, light and dark, one tap away on the landing and Home. These are the only things LORE stores. Reduced motion follows the device.
-- **PWA:** installable (from the footer on phones and tablets, with the steps on iPhone), and works offline after the first visit.
+- **Language and theme:** English, Spanish and Catalan, light (the default) and dark, one tap away on the landing and Home. These are the only things LORE stores. Reduced motion follows the device.
+- **PWA:** installable (from the footer on phones and tablets, with the steps on iPhone), and works offline after the first visit. The installed app opens with a two-second animation of its own; a tap skips it.
 
 ## Privacy
 
@@ -102,7 +102,7 @@ e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ## Quality
 
 - **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
-- **End-to-end:** 94 checks in a real Chrome: the landing, the install action, routes, Feel, Play with mouse, touch and keyboard, Reflect, language and theme, persistence, three languages, privacy (no other storage, cookies or external requests), reduced motion, layouts from 320 to 1920 px, focus and accessible names. See [`e2e/`](e2e/).
+- **End-to-end:** 97 checks in a real Chrome: the landing, the install action, the opening of the installed app, routes, Feel, Play with mouse, touch and keyboard, Reflect, language and theme, persistence, three languages, privacy (no other storage, cookies or external requests), reduced motion, layouts from 320 to 1920 px, focus and accessible names. See [`e2e/`](e2e/).
 - **Accessibility:** skip link, one `h1` per page, named controls, visible focus, radio groups with arrow keys, polite live regions for questions, and AA contrast for secondary text.
 - **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
 - **Dependencies:** Dependabot opens grouped monthly updates.

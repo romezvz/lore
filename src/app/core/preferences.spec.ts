@@ -12,11 +12,12 @@ describe('preferences', () => {
 
   it('applies and saves the theme', () => {
     const theme = TestBed.inject(ThemeService);
-    theme.set('dark');
+    expect(theme.dark()).toBe(false);
+    theme.toggle();
     TestBed.tick();
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(localStorage.getItem('lore-theme')).toBe('dark');
-    theme.set('light');
+    theme.toggle();
     TestBed.tick();
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
@@ -47,7 +48,7 @@ describe('preferences', () => {
   it('ignores unknown stored values', () => {
     localStorage.setItem('lore-theme', 'purple');
     localStorage.setItem('lore-lang', 'xx');
-    expect(TestBed.inject(ThemeService).preference()).toBe('system');
+    expect(TestBed.inject(ThemeService).dark()).toBe(false);
     expect(TestBed.inject(LanguageService).lang()).toBe('en');
   });
 });

@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LanguageService } from './core/language.service';
 import { MotionService } from './core/motion.service';
+import { OpeningService } from './core/opening.service';
 import { ThemeService } from './core/theme.service';
+import { Opening } from './ui/opening';
 
 /**
  * Application shell: no global navigation (each screen has its own quiet header, as in Stitch),
@@ -11,7 +13,7 @@ import { ThemeService } from './core/theme.service';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Opening],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
@@ -22,12 +24,16 @@ import { ThemeService } from './core/theme.service';
       {{ i18n.t().common.skip }}
     </button>
     <main #main id="main" tabindex="-1" class="outline-none">
-      <router-outlet />
+      <router-outlet (activate)="opening.ready.set(true)" />
     </main>
+    @if (opening.playing()) {
+      <app-opening />
+    }
   `,
 })
 export class App {
   protected readonly i18n = inject(LanguageService);
+  protected readonly opening = inject(OpeningService);
 
   constructor() {
     inject(ThemeService);

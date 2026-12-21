@@ -313,3 +313,10 @@
     background: transparent;
   }
 }
+
+/* Opening of the installed app (ui/opening.ts): the logo stays above the cover, already in its place. */
+body:has(app-opening) app-home-page app-wordmark {
+  position: relative;
+  z-index: 70;
+  pointer-events: none;
+}
