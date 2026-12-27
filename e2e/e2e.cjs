@@ -172,7 +172,7 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   await page.click('[data-theme-toggle]');
   await sleep(200);
   check('Theme applies instantly', await isDark());
-  await pickLanguage(2); // Español
+  await pickLanguage(1); // Español
   check('Language Español applies instantly', (await text('h1')) === 'Siente más. Haz menos.' && (await page.evaluate(() => document.documentElement.lang)) === 'es');
   await page.reload({ waitUntil: 'networkidle0' });
   await sleep(300);
@@ -487,7 +487,7 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   check('Landing stores nothing by itself', (await page.evaluate(() => Object.keys(localStorage).join())) === 'lore-lang');
   await page.click('button[aria-haspopup="menu"]');
   await sleep(300);
-  await page.click('dialog [role="menuitemradio"]:nth-child(2)'); // Español
+  await page.click('dialog [role="menuitemradio"]:nth-child(1)'); // Español
   const before = await dark();
   await page.click('[data-theme-toggle]');
   await sleep(200);
