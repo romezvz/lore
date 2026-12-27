@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <script>
@@ -11,29 +11,29 @@
       )
         location.replace('https:' + location.href.slice(5));
     </script>
-    <title>LORE — A little space for yourself.</title>
+    <title>LORE — Un pequeño espacio para ti.</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="A little space for yourself. Name how you feel, play without goals and reflect without writing. Free, private, no account."
+      content="Un pequeño espacio para ti. Ponle nombre a lo que sientes, juega sin metas y reflexiona sin escribir. Gratis, privado y sin cuenta."
     />
     <meta name="theme-color" content="#F9F6F0" />
     <link rel="canonical" href="https://lore.romezvz.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LORE" />
     <meta property="og:url" content="https://lore.romezvz.com/" />
-    <meta property="og:title" content="LORE — A little space for yourself." />
+    <meta property="og:title" content="LORE — Un pequeño espacio para ti." />
     <meta
       property="og:description"
-      content="Name how you feel, play without goals and reflect without writing. Feel more. Do less."
+      content="Ponle nombre a lo que sientes, juega sin metas y reflexiona sin escribir. Siente más. Haz menos."
     />
-    <meta property="og:image" content="https://lore.romezvz.com/og-image.png?v=3" />
+    <meta property="og:image" content="https://lore.romezvz.com/og-image.png?v=4" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="lore. wordmark, the soft circles of the Living Breath and the line A little space for yourself."
+      content="Logotipo lore., los círculos suaves de la respiración y la frase Un pequeño espacio para ti."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
@@ -49,12 +49,12 @@
       // and MotionService.
       (function () {
         var theme = null;
-        var lang = 'en';
+        var lang = 'es';
         try {
           theme = localStorage.getItem('lore-theme');
-          lang = localStorage.getItem('lore-lang') || 'en';
+          lang = localStorage.getItem('lore-lang') || 'es';
         } catch (e) {
-          // Storage unavailable: light, in English.
+          // Storage unavailable: light, in Spanish.
         }
         var root = document.documentElement;
         if (theme === 'dark') {
@@ -63,7 +63,7 @@
         }
         if (matchMedia('(prefers-reduced-motion: reduce)').matches)
           root.classList.add('reduce-motion');
-        if (lang === 'es' || lang === 'ca') root.lang = lang;
+        if (lang === 'en' || lang === 'ca') root.lang = lang;
       })();
     </script>
     <link
@@ -90,6 +90,6 @@
   </head>
   <body>
     <app-root></app-root>
-    <noscript>LORE needs JavaScript to run.</noscript>
+    <noscript>LORE necesita JavaScript para funcionar.</noscript>
   </body>
 </html>

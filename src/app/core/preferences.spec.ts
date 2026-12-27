@@ -49,6 +49,6 @@ describe('preferences', () => {
     localStorage.setItem('lore-theme', 'purple');
     localStorage.setItem('lore-lang', 'xx');
     expect(TestBed.inject(ThemeService).dark()).toBe(false);
-    expect(TestBed.inject(LanguageService).lang()).toBe('en');
+    expect(TestBed.inject(LanguageService).lang()).toBe('es');
   });
 });

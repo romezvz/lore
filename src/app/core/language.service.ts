@@ -15,7 +15,7 @@ export class LanguageService {
   private readonly document = inject(DOCUMENT);
   private readonly storage = browserStorage(this.document.defaultView);
 
-  readonly lang = signal<Lang>(readPreference(this.storage, LANG_STORAGE_KEY, LANGS, 'en'));
+  readonly lang = signal<Lang>(readPreference(this.storage, LANG_STORAGE_KEY, LANGS, 'es'));
   readonly t = computed(() => DICTIONARIES[this.lang()]);
 
   constructor() {

@@ -23,8 +23,18 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
     headless: true,
     args: process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split('|') : [],
   });
+  /** The checks read the English copy; the app itself starts in Spanish (checked on its own, with nothing saved). */
+  const inEnglish = (p) =>
+    p.evaluateOnNewDocument(() => {
+      try {
+        if (!localStorage.getItem('lore-lang')) localStorage.setItem('lore-lang', 'en');
+      } catch {
+        // about:blank has no storage.
+      }
+    });
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
+  await inEnglish(page);
   const errors = [];
   const foreign = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -163,10 +173,10 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   await sleep(200);
   check('Theme applies instantly', await isDark());
   await pickLanguage(2); // Español
-  check('Language Español applies instantly', (await text('h1')) === 'Un pequeño espacio para ti.' && (await page.evaluate(() => document.documentElement.lang)) === 'es');
+  check('Language Español applies instantly', (await text('h1')) === 'Siente más. Haz menos.' && (await page.evaluate(() => document.documentElement.lang)) === 'es');
   await page.reload({ waitUntil: 'networkidle0' });
   await sleep(300);
-  check('Preferences persist after reload', (await isDark()) && (await text('h1')) === 'Un pequeño espacio para ti.');
+  check('Preferences persist after reload', (await isDark()) && (await text('h1')) === 'Siente más. Haz menos.');
   await pickLanguage(3); // Català
   await go('/feel');
   check('Català Feel copy', (await text('h1')) === 'Com et sents?');
@@ -474,7 +484,7 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   await breath.tap('app-living-breath button');
   check('Touch: a tap pauses and shows how to resume, another resumes and hides it', is(untouched, false, false) && is(tapped, true, true) && is(await state(), false, false));
   await breath.close();
-  check('Landing stores nothing by itself', (await page.evaluate(() => localStorage.length)) === 0);
+  check('Landing stores nothing by itself', (await page.evaluate(() => Object.keys(localStorage).join())) === 'lore-lang');
   await page.click('button[aria-haspopup="menu"]');
   await sleep(300);
   await page.click('dialog [role="menuitemradio"]:nth-child(2)'); // Español
@@ -484,7 +494,7 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   check('Landing in Spanish, with the theme switched', (await text('h1')) === 'Un pequeño espacio para ti.' && (await text(CTA)) === 'Encuentra la calma' && (await page.title()) === 'LORE — Un pequeño espacio para ti.' && (await dark()) !== before);
   await page.click(CTA);
   await page.waitForSelector('app-home-page');
-  check('The way in opens Home with language and theme kept', (await path()) === '/home' && (await text('h1')) === 'Un pequeño espacio para ti.' && (await dark()) !== before);
+  check('The way in opens Home with language and theme kept', (await path()) === '/home' && (await text('h1')) === 'Siente más. Haz menos.' && (await dark()) !== before);
   check('The breath does not follow into the app', (await page.$('.breath')) === null);
   // Back may restore the landing from the back/forward cache (no load event): it must not show old preferences.
   await page.evaluate(() => { localStorage.setItem('lore-lang', 'ca'); setTimeout(() => history.back()); });
@@ -519,6 +529,7 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
     p.on('pageerror', (e) => errors.push(e.message));
     if (as) await p.setUserAgent({ userAgent: as });
     await p.setViewport({ width: 390, height: 664, isMobile: true, hasTouch: true });
+    await inEnglish(p);
     await p.evaluateOnNewDocument(setup);
     await p.goto(BASE + '/home', { waitUntil: 'networkidle0' });
     await sleep(300);
@@ -576,14 +587,14 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
 
   const fresh = await (await browser.createBrowserContext()).newPage();
   await fresh.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
-  await fresh.setExtraHTTPHeaders({ 'Accept-Language': 'es-ES,es;q=0.9' });
-  await fresh.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'language', { value: 'es-ES' }));
+  await fresh.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' });
+  await fresh.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'language', { value: 'en-US' }));
   const themes = [];
   for (const u of ['/', '/home']) {
     await fresh.goto(BASE + u, { waitUntil: 'networkidle0' });
-    themes.push(await fresh.$eval('html', (h) => h.classList.contains('dark') || h.lang !== 'en'));
+    themes.push(await fresh.$eval('html', (h) => h.classList.contains('dark') || h.lang !== 'es' || (location.pathname === '/' && localStorage.length > 0)));
   }
-  check('light and in English by default, whatever the system uses', themes.every((dark) => dark === false), themes.join(' '));
+  check('light and in Spanish by default, whatever the system uses, and the landing stores nothing', themes.every((dark) => dark === false), themes.join(' '));
   await fresh.close();
   await page.bringToFront();
 

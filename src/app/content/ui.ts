@@ -1,7 +1,7 @@
 import { Emotion, ReflectCategory } from './emotions';
 
 /**
- * Interface copy in English (default), Spanish and Catalan. Voice from the Stitch design system:
+ * Interface copy in English, Spanish (default) and Catalan. Voice from the Stitch design system:
  * quiet, warm, unhurried, sentence case, never clinical. The experience names (Feel, Play,
  * Reflect, Orbit, Flow, Balance) are product names and stay in English, as in Stitch. Questions live in feel-questions.ts and reflect-questions.ts.
  */

@@ -13,7 +13,7 @@ describe('Landing', () => {
 
   it('links to Home, without the router, and stores nothing', async () => {
     const { root } = await render();
-    expect(root.querySelector('h1')?.textContent?.trim()).toBe('A little space for yourself.');
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Un pequeño espacio para ti.');
     expect(root.querySelector('main a')?.getAttribute('href')).toBe('/home');
     expect(localStorage.length).toBe(0);
   });
@@ -32,7 +32,7 @@ describe('Landing', () => {
     control()!.click();
     await fixture.whenStable();
     expect(root.querySelector('.breath')?.classList.contains('paused')).toBe(true);
-    expect(control()!.getAttribute('aria-label')).toBe('Play the animation');
+    expect(control()!.getAttribute('aria-label')).toBe('Reproducir la animación');
   });
 
   it('offers no pause control when the device reduces motion', async () => {

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://lore.romezvz.com"><img src="public/og-image.png" alt="lore. — the soft circles of the Living Breath. A little space for yourself." width="100%"></a>
+  <a href="https://lore.romezvz.com"><img src="docs/cover.png" alt="lore. — the soft circles of the Living Breath. A little space for yourself." width="100%"></a>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@ LORE is a small, calm web app with three spaces: **Feel** (name how you feel and
   - **Orbit:** particles circling a centre that you pull with the pointer, touch or arrow keys.
   - **Flow:** free drawing with strokes that fade after a few seconds.
   - **Balance:** six shapes to drag and overlap, with gentle inertia.
-- **Language and theme:** English, Spanish and Catalan, light (the default) and dark, one tap away on the landing and Home. These are the only things LORE stores. Reduced motion follows the device.
+- **Language and theme:** Spanish (the default), English and Catalan, light (the default) and dark, one tap away on the landing and Home. These are the only things LORE stores. Reduced motion follows the device.
 - **PWA:** installable (from the footer on phones and tablets, with the steps on iPhone), and works offline after the first visit. The installed app opens with a two-second animation of its own; a tap skips it.
 
 ## Privacy

@@ -9,7 +9,7 @@ import { Wordmark } from '../ui/wordmark';
 
 /**
  * Home (Stitch home_*): wordmark, language and theme (Jose, 2026-12-21: no Settings
- * screen), the welcome line and the three experiences in the order Feel, Reflect, Play (Jose,
+ * screen), the philosophy line (Jose, 2026-12-27: the tagline belongs to the landing) and the three experiences in the order Feel, Reflect, Play (Jose,
  * 2026-12-16; Stitch had Play second). Mobile: stacked cards. Tablet: Feel and Reflect side by
  * side, Play across. Desktop: three columns.
  */
@@ -26,8 +26,7 @@ import { Wordmark } from '../ui/wordmark';
     </header>
 
     <section class="flex w-full flex-col mt-auto gap-1 animate-surface-enter">
-      <h1 class="font-display text-display-lg-mobile md:text-display-lg">{{ t.tagline }}</h1>
-      <p class="text-body-md text-muted md:text-body-lg">{{ t.philosophy }}</p>
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg">{{ t.philosophy }}</h1>
     </section>
 
     <nav

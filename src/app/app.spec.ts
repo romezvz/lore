@@ -10,7 +10,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('button')?.textContent).toContain('Skip to content');
+    expect(root.querySelector('button')?.textContent).toContain('Saltar al contenido');
     expect(root.querySelector('router-outlet')).not.toBeNull();
   });
 
@@ -20,7 +20,7 @@ describe('App', () => {
     await harness.navigateByUrl('/missing');
     const root: HTMLElement = harness.routeNativeElement!;
     expect(TestBed.inject(Router).url).toBe('/missing');
-    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Page not found');
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Página no encontrada');
     expect(root.querySelector('a.btn-primary')?.getAttribute('href')).toBe('/home');
   });
 });

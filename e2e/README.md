@@ -16,5 +16,5 @@ node e2e.cjs https://lore.romezvz.com
 ```
 
 - Chrome is found in its default location on Windows, macOS and Linux. Set `CHROME_PATH` to use another browser, and `CHROME_ARGS` to pass flags separated by `|`.
-- Expected result: `93/93 passed`.
+- Expected result: `97/97 passed`.
 - The suite is not part of CI because it needs a real browser and timing; run it before releasing a change.
