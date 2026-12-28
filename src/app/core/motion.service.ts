@@ -4,7 +4,7 @@ import { mediaQuery } from './media-query';
 
 /**
  * Reduced motion, as set on the device. The `reduce-motion` class on <html> stops decorative CSS
- * animation, and the Play experiences drop automatic movement (they still answer the user's input).
+ * animation, and the faces drop automatic movement (they still answer the user's input).
  */
 @Injectable({ providedIn: 'root' })
 export class MotionService {

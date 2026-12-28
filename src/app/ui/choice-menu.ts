@@ -20,7 +20,7 @@ const DESKTOP = '(min-width: 768px)';
 const GAP = 8;
 
 /**
- * The compact selector approved in Stitch (Reflect categories, language). One native
+ * The compact selector of the language. One native
  * modal <dialog>: below 768 px it is a floating sheet at the bottom of the screen; from 768 px it
  * opens as a popover under its trigger, aligned to its right edge. The dialog gives focus trapping, Escape and
  * focus return for free; arrow keys, Home and End move between options. The parent owns the
