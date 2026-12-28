@@ -38,7 +38,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       @apply h-[50px] min-w-0 flex-1 border-0 bg-transparent p-0 font-display text-[18px] font-medium text-on-surface shadow-none outline-none placeholder:text-muted focus:ring-0;
     }
     button {
-      @apply ml-2 min-h-11 rounded-full px-2 text-label-lg font-semibold transition-opacity;
+      @apply ml-2 min-h-11 min-w-11 rounded-full px-2 text-label-lg font-semibold transition-opacity;
     }
     .empty {
       @apply text-muted;

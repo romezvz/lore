@@ -88,11 +88,13 @@ const OLD = ['/feel', '/reflect', '/play', '/play/orbit', '/play/flow', '/play/b
       const o = await p.evaluate(() => {
         const act = document.querySelector('.act').getBoundingClientRect();
         const root = document.documentElement;
-        return { x: root.scrollWidth - innerWidth, y: root.scrollHeight - innerHeight, act: act.bottom - innerHeight };
+        const middle = (s) => { const b = document.querySelector(s)?.getBoundingClientRect(); return b && b.y + b.height / 2; };
+        const slot = middle('.slot');
+        return { x: root.scrollWidth - innerWidth, y: root.scrollHeight - innerHeight, act: act.bottom - innerHeight, face: slot ? Math.abs(Math.round(middle('.hero') - slot)) : 0 };
       });
       // Low phones may scroll a little, with the button always in view.
       const low = w < 600 && h < 700;
-      if (o.x > 0 || o.act > 1 || (o.y > 0 && !low) || (o.y > 60 && h > 600 && at !== 'end')) bad.push(`${w}x${h} ${lang} ${at} ${JSON.stringify(o)}`);
+      if (o.x > 0 || o.act > 1 || o.face > 2 || (o.y > 0 && !low) || (o.y > 60 && h > 600 && at !== 'end')) bad.push(`${w}x${h} ${lang} ${at} ${JSON.stringify(o)}`);
     };
     await press(p, `[data-emotion="${hard ? 'overwhelmed' : 'happy'}"]`);
     if (hard) await press(p, '[data-emotion="tired"]');
@@ -411,7 +413,7 @@ const OLD = ['/feel', '/reflect', '/play', '/play/orbit', '/play/flow', '/play/b
 
   // ---------- Every step on every screen (measured meanwhile) ----------
   const unfit = await fitting;
-  check('Every step fits its screen, hard and good days, in three languages', unfit.length === 0, unfit.slice(0, 40).join(' · '));
+  check('Every step fits its screen with the face in its place, hard and good days, in three languages', unfit.length === 0, unfit.slice(0, 40).join(' · '));
 
   // ---------- Responsive: no horizontal overflow ----------
   const widths = [320, 375, 390, 600, 768, 900, 1024, 1280, 1440, 1920];

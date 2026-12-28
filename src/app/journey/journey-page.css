@@ -188,7 +188,7 @@ app-load-pile {
     transform 200ms;
 }
 .zone b {
-  @apply font-display text-[16px] font-semibold leading-[22px];
+  @apply line-clamp-2 font-display text-[16px] font-semibold leading-[22px];
 }
 .zone small {
   @apply text-[14px] leading-[19px] text-muted;
@@ -394,6 +394,10 @@ dd {
   }
   .cta {
     @apply w-auto px-11;
+  }
+  /* Ten answers in even rows, without one left alone. */
+  .step-from .chips {
+    @apply max-w-[480px];
   }
   .step-end .act {
     @apply flex-row justify-center gap-3;

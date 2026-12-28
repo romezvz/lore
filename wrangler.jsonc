@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-15",
   "assets": {
     "directory": "./dist/lore/browser",
-    // Client-side routes (/feel, /play/orbit, /settings…) are served index.html.
+    // Client-side routes (/home, and the old /feel, /play…) are served index.html.
     "not_found_handling": "single-page-application"
   },
   // Production address (Cloudflare creates its DNS record and certificate). workers.dev stays as a fallback.

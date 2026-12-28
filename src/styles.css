@@ -64,13 +64,14 @@
   }
 }
 
-/* Reduced motion (device setting): `reduce-motion` on <html>. */
+/* Reduced motion (device setting): `reduce-motion` on <html>. No transition at all: a very short one
+   would apply to every property, and a new step would be measured before taking its full height. */
 .reduce-motion *,
 .reduce-motion *::before,
 .reduce-motion *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  transition: none !important;
 }
 
 @layer components {

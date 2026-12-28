@@ -69,6 +69,7 @@ interface Hold {
       display: flex;
       flex-wrap: wrap-reverse;
       align-content: flex-start;
+      align-items: center;
       justify-content: center;
       gap: 5px;
       min-height: 44px;
@@ -77,7 +78,7 @@ interface Hold {
       z-index: 3;
     }
     button {
-      @apply max-w-[300px] select-none rounded-full bg-primary px-4 py-2.5 text-center font-display text-[15px] font-semibold leading-5 text-on-primary;
+      @apply min-h-11 min-w-11 max-w-[300px] select-none rounded-full bg-primary px-4 py-2.5 text-center font-display text-[15px] font-semibold leading-5 text-on-primary;
       overflow-wrap: anywhere;
       box-shadow: 0 0 0 2px rgb(var(--color-background));
       animation: land 480ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
