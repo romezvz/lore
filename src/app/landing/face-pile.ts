@@ -121,18 +121,6 @@ interface Hold {
   styles: `
     /* Three warm tones, so faces that touch stay apart, with dark features that are easy to read.
        The one speaking takes the ink, with its eyes and mouth cut out as in the app. */
-    :host {
-      --tone-0: #d2c8b8;
-      --tone-1: #c5baa8;
-      --tone-2: #dbd2c4;
-      --features: 58 46 32;
-    }
-    :host-context(.dark) {
-      --tone-0: #4a433a;
-      --tone-1: #574f45;
-      --tone-2: #40392f;
-      --features: 235 226 212;
-    }
     app-face {
       color: var(--tone);
       --cutout: var(--features);

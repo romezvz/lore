@@ -1,0 +1,261 @@
+@let copy = c();
+@let nav = copy.nav;
+@let now = step();
+@let edge = now === 'arrive' || now === 'bye';
+
+<header [class.steps]="!edge">
+  @if (edge) {
+    <app-wordmark class="h-[19px] md:h-[22px]" />
+    <app-preferences />
+  } @else {
+    <button
+      type="button"
+      class="link focus-ring -ml-2 justify-self-start"
+      (click)="back()"
+      data-back
+    >
+      <app-icon name="back" class="size-[18px]" />{{ nav.back }}
+    </button>
+    <div
+      class="dots"
+      role="img"
+      [attr.aria-label]="fill(nav.step, { n: dots().at + 1, total: dots().path.length })"
+    >
+      @for (dot of dots().path; track $index) {
+        <i [class.on]="$index <= dots().at" [class.at]="$index === dots().at"></i>
+      }
+    </div>
+    @if (now !== 'end') {
+      <button
+        type="button"
+        class="link focus-ring -mr-2 justify-self-end"
+        (click)="finish()"
+        data-finish
+      >
+        {{ nav.finish }}
+      </button>
+    }
+  }
+</header>
+
+<div #hero class="hero" [class.kept]="held()" aria-hidden="true">
+  <span class="aura"></span>
+  <app-journey-face [style.--weight]="weight()" />
+</div>
+
+@for (current of [now]; track current) {
+  <section [class]="'step step-' + current">
+    <div class="ask rise">
+      <h1 #heading tabindex="-1">{{ ask().title }}</h1>
+      <p class="note" aria-live="polite">{{ ask().note }}</p>
+    </div>
+
+    @if (current === 'arrive') {
+      <div class="faces" role="group" [attr.aria-label]="copy.arrive.title">
+        @for (emotion of emotions; track emotion; let i = $index) {
+          <button
+            type="button"
+            class="focus-ring"
+            [attr.data-emotion]="emotion"
+            [attr.aria-pressed]="journey.faces().includes(emotion)"
+            (click)="chooseFace(emotion, face)"
+          >
+            <app-face #face [emotion]="emotion" [style.--tone]="'var(--tone-' + (i % 3) + ')'" />
+            <span>{{ i18n.t().feel.emotions[emotion] }}</span>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="stage">
+        @if (current === 'weigh' || current === 'sort') {
+          <app-load-pile
+            [style.--sink]="sink()"
+            [loads]="journey.pending()"
+            [removeLabel]="copy.weigh.remove"
+            [zones]="current === 'sort' ? { out: out, kept: kept } : null"
+            (removed)="journey.removeLoad($event)"
+            (decided)="decide($event)"
+            (over)="over.set($event)"
+          />
+        }
+        @if (current === 'keep') {
+          <p class="moment">{{ journey.moment()?.text }}</p>
+        }
+        <div #slot class="slot">
+          @if (current === 'keep' && !held()) {
+            <button
+              type="button"
+              class="grip focus-ring"
+              [attr.aria-label]="copy.keep.hint"
+              (pointerdown)="holdStart($event)"
+              (pointerup)="holdEnd()"
+              (pointercancel)="holdEnd()"
+              (keydown)="holdStart($event)"
+              (keyup)="holdEnd()"
+              (blur)="holdEnd()"
+              (click)="holdClick($event)"
+              (contextmenu)="$event.preventDefault()"
+              data-hold
+            ></button>
+          }
+        </div>
+        @if (current === 'now') {
+          <p class="word" aria-hidden="true">{{ nowWord() }}</p>
+        }
+      </div>
+    }
+
+    <div class="answer rise">
+      @switch (current) {
+        @case ('from') {
+          <div class="chips">
+            @for (option of sources(); track $index) {
+              <button
+                type="button"
+                class="chip focus-ring"
+                [attr.aria-pressed]="journey.source() === $index"
+                (click)="chooseSource($index)"
+              >
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        }
+        @case ('weigh') {
+          @if (items().length) {
+            <app-own-words
+              [label]="nav.ownWords"
+              [action]="nav.add"
+              (said)="journey.addLoad($event, true)"
+            />
+            <div class="chips">
+              @for (item of items(); track item) {
+                <button
+                  type="button"
+                  class="chip focus-ring"
+                  (click)="journey.addLoad(item, false)"
+                >
+                  {{ item }}
+                </button>
+              }
+            </div>
+          }
+        }
+        @case ('now') {
+          <div class="range">
+            <input
+              #range
+              type="range"
+              min="0"
+              max="100"
+              [value]="journey.after()"
+              [attr.aria-label]="copy.now.label"
+              [attr.aria-valuetext]="nowWord()"
+              (input)="moveFace(range.value)"
+            />
+            <div aria-hidden="true">
+              <span>{{ copy.now.same }}</span><span>{{ copy.now.calm }}</span>
+            </div>
+          </div>
+        }
+        @case ('end') {
+          <dl>
+            @for (row of conclusion().rows; track row.label) {
+              <dt>{{ row.label }}</dt>
+              <dd>{{ row.text }}</dd>
+            }
+          </dl>
+        }
+      }
+      <!-- Always in the page, so the pile can ask for them. -->
+      <div class="zones" [hidden]="current !== 'sort'">
+        <button
+          #out
+          type="button"
+          class="zone focus-ring"
+          [class.over]="over() === 'out'"
+          (click)="send('out')"
+          data-zone="out"
+        >
+          <b>{{ copy.sort.release }}</b>
+          <small>{{
+            journey.released().length
+              ? fill(copy.sort.released, { n: journey.released().length })
+              : copy.sort.releaseHint
+          }}</small>
+        </button>
+        <button
+          #kept
+          type="button"
+          class="zone focus-ring"
+          [class.over]="over() === 'kept'"
+          [class.full]="journey.kept()"
+          (click)="send('kept')"
+          data-zone="kept"
+        >
+          <b>{{ journey.kept()?.text ?? copy.sort.keep }}</b>
+          <small>{{ journey.kept() ? copy.sort.keep : copy.sort.keepHint }}</small>
+        </button>
+      </div>
+      @if (single(); as one) {
+        <app-own-words [label]="one.field" [action]="nav.done" (said)="answer($event, null)" />
+        <div class="chips">
+          @for (option of one.options; track option) {
+            <button
+              type="button"
+              class="chip focus-ring"
+              [attr.aria-pressed]="one.answer()?.option === $index"
+              (click)="answer(option, $index)"
+            >
+              {{ option }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="act">
+      @switch (current) {
+        @case ('arrive') {
+          <button
+            type="button"
+            class="btn-primary cta"
+            [class.invisible]="!journey.faces().length"
+            (click)="next()"
+            data-next
+          >
+            {{ nav.next }}
+          </button>
+        }
+        @case ('end') {
+          <button type="button" class="btn-primary cta" (click)="next()" data-next>
+            {{ part() === 'night' ? copy.end.night : copy.end.day }}
+          </button>
+          <button type="button" class="btn-quiet cta" (click)="save()" data-save>
+            <span aria-live="polite">{{ saved() ? copy.end.saved : copy.end.save }}</span>
+          </button>
+        }
+        @case ('bye') {
+          <button type="button" class="btn-quiet cta" (click)="again()" data-again>
+            {{ copy.bye.again }}
+          </button>
+        }
+        @default {
+          <button
+            type="button"
+            class="cta"
+            [class]="answered() ? 'btn-primary' : 'btn-quiet'"
+            (click)="next()"
+            data-next
+          >
+            {{ answered() ? nav.next : nav.skip }}
+          </button>
+        }
+      }
+    </div>
+  </section>
+}
+
+@if (edge) {
+  <app-site-footer />
+}

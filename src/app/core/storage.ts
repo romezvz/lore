@@ -1,6 +1,6 @@
 /**
  * Every key LORE writes starts with this prefix. Only application preferences are stored
- * (theme and language): never emotions, questions or Play interactions.
+ * (theme and language): never emotions nor anything answered in the journey.
  */
 export const STORAGE_PREFIX = 'lore-';
 

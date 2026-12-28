@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { OpeningService } from '../core/opening.service';
-import { LivingBreath } from '../landing/living-breath';
+import { Face } from './face';
 
-/** Opening of the installed app: one breath of the landing's circles, which opens into Home. */
+/** Opening of the installed app: a calm face takes one breath and gives way to the nine. */
 @Component({
   selector: 'app-opening',
-  imports: [LivingBreath],
+  imports: [Face],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'bg-background',
@@ -15,12 +15,14 @@ import { LivingBreath } from '../landing/living-breath';
     '(document:keydown)': 'opening.end()',
     '(animationend)': 'finish($event)',
   },
-  template: `<app-living-breath inert /><span></span>`,
+  template: `<app-face emotion="calm" />`,
   styles: `
     :host {
       position: fixed;
       inset: 0;
       z-index: 60;
+      display: grid;
+      place-items: center;
       overflow: hidden;
     }
     :host(.run) {
@@ -31,54 +33,34 @@ import { LivingBreath } from '../landing/living-breath';
         opacity: 0;
       }
     }
-    :host {
-      display: grid;
-      place-items: center;
-      --size: min(320px, 84vw, 84dvh);
-    }
-    app-living-breath,
-    span {
-      grid-area: 1 / 1;
-    }
-    /* The still centre is there from the first moment; the breath grows out of it. */
-    span {
-      width: calc(var(--size) * 0.028);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: rgb(var(--color-on-surface) / 0.6);
-    }
-    :host(.run) span {
-      animation: leave 300ms 1300ms ease-out both;
-    }
-    app-living-breath {
-      transform: scale(0.3);
+    app-face {
+      --cutout: var(--color-background);
+      width: min(200px, 46vw, 46dvh);
+      height: min(200px, 46vw, 46dvh);
+      transform: scale(0.62);
       opacity: 0;
     }
-    :host(.run) app-living-breath {
-      animation:
-        breathe-in 1300ms cubic-bezier(0.45, 0, 0.4, 1) forwards,
-        breathe-out 700ms 1300ms ease-out forwards;
+    :host(.run) app-face {
+      animation: breath 2000ms both;
     }
-    @keyframes breathe-in {
+    @keyframes breath {
       from {
-        transform: scale(0.3);
+        transform: scale(0.62);
         opacity: 0;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
       }
-      60% {
+      22% {
+        transform: scale(0.9);
         opacity: 1;
+        animation-timing-function: ease-in-out;
+      }
+      70% {
+        transform: scale(1.06);
+        opacity: 1;
+        animation-timing-function: ease-in;
       }
       to {
-        transform: scale(1.05);
-        opacity: 1;
-      }
-    }
-    @keyframes breathe-out {
-      from {
-        transform: scale(1.05);
-        opacity: 1;
-      }
-      to {
-        transform: scale(1.75);
+        transform: scale(0.8);
         opacity: 0;
       }
     }

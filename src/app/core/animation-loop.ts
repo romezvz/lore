@@ -7,7 +7,7 @@ export interface AnimationLoop {
 }
 
 /**
- * requestAnimationFrame loop for the Play canvases. `frame` receives the elapsed seconds since the
+ * requestAnimationFrame loop for what moves on its own. `frame` receives the elapsed seconds since the
  * previous frame (capped, so a long pause never makes things jump) and returns whether it still
  * has work to do: when it returns false the loop sleeps until `wake()`. The loop also stops while
  * the page is hidden and when the component is destroyed, so nothing runs off screen.

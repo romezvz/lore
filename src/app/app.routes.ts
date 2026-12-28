@@ -8,40 +8,12 @@ export const routes: Routes = [
   {
     path: 'home',
     title: 'home' satisfies TitleKey,
-    loadComponent: () => import('./home/home-page').then((m) => m.HomePage),
+    loadComponent: () => import('./journey/journey-page').then((m) => m.JourneyPage),
   },
-  {
-    path: 'feel',
-    title: 'feel' satisfies TitleKey,
-    loadComponent: () => import('./feel/feel-page').then((m) => m.FeelPage),
-  },
-  {
-    path: 'play',
-    title: 'play' satisfies TitleKey,
-    loadComponent: () => import('./play/play-page').then((m) => m.PlayPage),
-  },
-  {
-    path: 'play/orbit',
-    title: 'orbit' satisfies TitleKey,
-    loadComponent: () => import('./play/orbit/orbit-page').then((m) => m.OrbitPage),
-  },
-  {
-    path: 'play/flow',
-    title: 'flow' satisfies TitleKey,
-    loadComponent: () => import('./play/flow/flow-page').then((m) => m.FlowPage),
-  },
-  {
-    path: 'play/balance',
-    title: 'balance' satisfies TitleKey,
-    loadComponent: () => import('./play/balance/balance-page').then((m) => m.BalancePage),
-  },
-  {
-    path: 'reflect',
-    title: 'reflect' satisfies TitleKey,
-    loadComponent: () => import('./reflect/reflect-page').then((m) => m.ReflectPage),
-  },
-  // Settings was a screen until 2026-12-21; its address keeps working.
-  { path: 'settings', redirectTo: 'home' },
+  // Screens until 2026-12-28, now one journey; their addresses keep working.
+  ...['feel', 'reflect', 'play', 'play/orbit', 'play/flow', 'play/balance', 'settings'].map(
+    (path) => ({ path, pathMatch: 'full' as const, redirectTo: '/home' }),
+  ),
   {
     path: '**',
     title: 'notFound' satisfies TitleKey,

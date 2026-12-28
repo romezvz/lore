@@ -1,0 +1,523 @@
+/* The page is one column: header, question, face, answers and the way on. Sizes come from the
+   height (svh), so every step fits without scrolling on common phones. */
+:host {
+  --face: clamp(120px, 25svh, 240px);
+  @apply relative mx-auto flex min-h-svh w-full max-w-[1216px] flex-col overflow-clip;
+  padding: max(0.75rem, env(safe-area-inset-top))
+    max(clamp(1rem, 20vw - 3rem, 1.5rem), env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(clamp(1rem, 20vw - 3rem, 1.5rem), env(safe-area-inset-left));
+}
+
+header {
+  @apply flex min-h-12 shrink-0 items-center justify-between pt-1;
+}
+header.steps {
+  @apply mx-auto grid w-full max-w-[760px];
+  grid-template-columns: 1fr auto 1fr;
+}
+.link {
+  @apply inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-label-lg text-muted transition-colors duration-state-change hover:text-on-surface;
+}
+.dots {
+  @apply flex gap-[7px];
+}
+.dots i {
+  @apply size-[7px] rounded-full;
+  background: var(--tone-0);
+  transition:
+    background 300ms,
+    transform 300ms;
+}
+.dots .on {
+  @apply bg-primary;
+}
+.dots .at {
+  transform: scale(1.5);
+}
+
+/* ---------- Every step ---------- */
+.step {
+  @apply mx-auto flex w-full max-w-[760px] flex-1 flex-col;
+}
+.ask {
+  @apply shrink-0 pt-[clamp(4px,2.4svh,28px)] text-center;
+}
+h1 {
+  @apply font-display font-semibold outline-none;
+  font-size: clamp(27px, 7.7vw, 36px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  word-spacing: 0.05em;
+  overflow-wrap: anywhere;
+}
+.note {
+  @apply mx-auto mt-2 max-w-[560px] text-balance text-body-lg text-muted;
+}
+.stage {
+  @apply flex flex-1 flex-col items-center justify-center py-3;
+}
+.slot {
+  @apply relative shrink-0;
+  width: var(--face);
+  height: var(--face);
+}
+.answer {
+  @apply relative z-[3] shrink-0;
+}
+.act {
+  @apply sticky bottom-0 z-[4] flex shrink-0 flex-col items-center gap-1 pb-4 pt-3;
+  background: linear-gradient(transparent, rgb(var(--color-background)) 14px);
+}
+.cta {
+  @apply min-h-[52px] w-full text-[16px];
+}
+.rise > * {
+  animation: surface-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rise > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+/* ---------- The face ---------- */
+.hero {
+  @apply pointer-events-none absolute left-0 top-0 z-[2] size-[200px] opacity-0;
+  transform-origin: 0 0;
+  transition:
+    transform 750ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 250ms;
+}
+.hero.shown {
+  opacity: 1;
+}
+.hero app-journey-face {
+  @apply h-full w-full;
+  transform-origin: 50% 88%;
+  transform: scale(
+    calc(1 + var(--weight, 0) * 0.035 + var(--grip, 0) * 0.16),
+    calc(1 - var(--weight, 0) * 0.075 + var(--grip, 0) * 0.16)
+  );
+  transition: transform 500ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.aura {
+  @apply absolute rounded-full;
+  inset: -22%;
+  background: radial-gradient(closest-side, var(--tone-0), transparent);
+  opacity: var(--grip, 0);
+  transform: scale(calc(0.6 + var(--grip, 0) * 0.5));
+  transition: opacity 900ms;
+}
+.kept .aura {
+  opacity: 0.45;
+}
+
+/* ---------- Arriving ---------- */
+.faces {
+  @apply m-auto grid w-full max-w-[420px] grid-cols-3 gap-x-2 py-3;
+  row-gap: clamp(2px, 1.6svh, 18px);
+}
+.faces button {
+  @apply flex flex-col items-center gap-0.5 rounded-lg py-1;
+}
+.faces app-face {
+  width: clamp(60px, 11.5svh, 104px);
+  height: clamp(60px, 11.5svh, 104px);
+  color: var(--tone);
+  --cutout: var(--features);
+  transition:
+    color 280ms,
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faces span {
+  @apply text-label-lg text-muted transition-colors;
+}
+.faces [aria-pressed='true'] app-face {
+  @apply text-primary;
+  --cutout: var(--color-background);
+  transform: scale(1.08);
+}
+.faces [aria-pressed='true'] span {
+  @apply text-on-surface;
+}
+@media (hover: hover) {
+  .faces button:hover app-face {
+    transform: scale(1.06);
+  }
+}
+
+/* ---------- Answers ---------- */
+.chips {
+  @apply mx-auto flex max-w-[560px] flex-wrap justify-center gap-2;
+}
+app-own-words + .chips {
+  @apply mt-3.5;
+}
+.chip {
+  @apply min-h-[46px] rounded-full bg-surface-secondary px-[18px] text-[16px] font-medium leading-5;
+  transition:
+    background 200ms,
+    color 200ms,
+    transform 160ms;
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip[aria-pressed='true'] {
+  @apply bg-primary text-on-primary;
+}
+@media (hover: hover) {
+  .chip:not([aria-pressed='true']):hover,
+  .zone:not(.full):hover {
+    background: var(--tone-2);
+  }
+}
+
+/* ---------- What weighs ---------- */
+app-load-pile {
+  margin-bottom: -6px;
+  transform: translateY(calc(var(--face) * var(--sink, 0)));
+  transition: transform 500ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.zones:not([hidden]) {
+  @apply mx-auto grid max-w-[520px] grid-cols-2 gap-2.5;
+}
+.zone {
+  @apply flex min-h-[76px] flex-col items-center justify-center rounded-lg bg-surface-secondary p-3 text-center;
+  overflow-wrap: anywhere;
+  transition:
+    background 200ms,
+    transform 200ms;
+}
+.zone b {
+  @apply font-display text-[16px] font-semibold leading-[22px];
+}
+.zone small {
+  @apply text-[14px] leading-[19px] text-muted;
+}
+.zone.full {
+  @apply bg-primary text-on-primary;
+}
+.zone.full small {
+  @apply text-on-primary opacity-75;
+}
+.zone.over {
+  transform: scale(1.04);
+}
+.zone.over:not(.full) {
+  background: var(--tone-1);
+}
+
+/* ---------- A moment to keep ---------- */
+.moment {
+  @apply relative z-[3] mb-3.5 max-w-[440px] text-balance text-center font-display text-[clamp(20px,5.6vw,26px)] font-semibold leading-tight;
+  overflow-wrap: anywhere;
+  opacity: clamp(0, calc((1 - var(--grip, 0)) / 0.45), 1);
+  transform: translateY(calc(var(--grip, 0) * var(--grip, 0) * var(--face) * 0.62))
+    scale(calc(1 - var(--grip, 0) * 0.75));
+}
+.grip {
+  @apply absolute inset-0 z-[3] cursor-pointer touch-none select-none rounded-full;
+  -webkit-touch-callout: none;
+}
+
+/* ---------- And now ---------- */
+.word {
+  @apply mt-3 min-h-7 font-display text-[22px] font-semibold leading-7;
+}
+.range {
+  @apply mx-auto w-full max-w-[420px];
+}
+.range div {
+  @apply flex justify-between text-body-md text-muted;
+}
+.range input {
+  @apply block h-12 w-full cursor-pointer appearance-none rounded-full bg-transparent outline-none;
+}
+.range input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9px;
+  background: var(--tone-1);
+}
+.range input::-moz-range-track {
+  height: 4px;
+  border-radius: 9px;
+  background: var(--tone-1);
+}
+.range input::-webkit-slider-thumb {
+  width: 32px;
+  height: 32px;
+  margin-top: -14px;
+  appearance: none;
+  border-radius: 50%;
+  background: rgb(var(--color-primary));
+}
+.range input::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--color-primary));
+}
+.range input:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px rgb(var(--color-background)),
+    0 0 0 5px rgb(var(--color-primary));
+}
+.range input:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px rgb(var(--color-background)),
+    0 0 0 5px rgb(var(--color-primary));
+}
+
+/* ---------- The outcome ---------- */
+.step-end {
+  --face: clamp(80px, 13.5svh, 170px);
+}
+.step-end h1 {
+  font-size: clamp(25px, 6.9vw, 32px);
+}
+.step-end .stage,
+.step-bye .stage {
+  @apply order-first flex-none pb-0;
+}
+.step-end .ask,
+.step-bye .ask {
+  @apply pt-3;
+}
+.step-end .stage {
+  @apply mt-auto;
+}
+.step-end .answer {
+  @apply mb-auto pt-[clamp(4px,2.4svh,28px)];
+}
+.step-bye .stage {
+  @apply mt-auto;
+}
+.step-bye .ask {
+  @apply mb-auto;
+}
+.step-bye {
+  --face: clamp(120px, 24svh, 220px);
+}
+dl {
+  @apply mx-auto grid w-full max-w-[480px] py-3 text-body-lg;
+  grid-template-columns: auto 1fr;
+  gap: clamp(6px, 1.4svh, 14px) 18px;
+}
+dt {
+  @apply text-muted;
+}
+dd {
+  @apply font-medium;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Low phones ---------- */
+@media (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  :host {
+    --face: clamp(88px, 19svh, 140px);
+  }
+  .step-end {
+    --face: 80px;
+  }
+  .note,
+  dl {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .stage {
+    @apply py-1.5;
+  }
+  .chips {
+    @apply gap-1.5;
+  }
+  .chip {
+    @apply min-h-[44px] px-[15px] text-[15px];
+  }
+  app-own-words + .chips {
+    @apply mt-2.5;
+  }
+  .act {
+    @apply pb-3 pt-2.5;
+  }
+}
+
+/* The smallest phones. */
+@media (max-width: 767px) and (max-height: 600px) and (orientation: portrait) {
+  :host {
+    --face: 76px;
+  }
+  .step-end {
+    --face: 60px;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  .step-end h1 {
+    font-size: 23px;
+  }
+  .ask {
+    @apply pt-0;
+  }
+  .note,
+  dl {
+    @apply mt-1 text-[15px] leading-5;
+  }
+  dl {
+    @apply gap-x-3 gap-y-1 py-1;
+  }
+  .chip {
+    @apply min-h-10 px-3 text-[14px];
+  }
+  .faces {
+    @apply py-1;
+  }
+  .faces app-face {
+    width: 56px;
+    height: 56px;
+  }
+  .step-end .act {
+    @apply gap-0 pb-1;
+  }
+}
+
+/* ---------- From tablet ---------- */
+@media (min-width: 768px) {
+  :host {
+    padding-left: max(2rem, env(safe-area-inset-left));
+    padding-right: max(2rem, env(safe-area-inset-right));
+  }
+  h1 {
+    font-size: 44px;
+  }
+  .step-end h1 {
+    font-size: 40px;
+  }
+  .cta {
+    @apply w-auto px-11;
+  }
+  .step-end .act {
+    @apply flex-row justify-center gap-3;
+  }
+  .act {
+    @apply pb-6 pt-6;
+  }
+}
+@media (min-width: 768px) and (min-height: 760px) {
+  :host {
+    --face: min(30svh, 320px);
+  }
+  .step-end {
+    --face: 190px;
+  }
+  .faces {
+    @apply max-w-[540px];
+  }
+  .faces app-face {
+    width: min(13svh, 128px);
+    height: min(13svh, 128px);
+  }
+}
+
+/* ---------- Phones held sideways: the face on the left, the rest on the right ---------- */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  :host {
+    --face: clamp(110px, 44svh, 190px);
+  }
+  header.steps {
+    @apply max-w-none;
+  }
+  .step {
+    @apply grid max-w-[900px] gap-x-6;
+    grid-template-columns: 4fr 5fr;
+    align-content: center;
+  }
+  .ask {
+    @apply pb-2 pt-0 text-left;
+    grid-area: 1 / 2 / 2 / 3;
+    align-self: end;
+  }
+  h1,
+  .step-end h1 {
+    font-size: 25px;
+  }
+  .note {
+    @apply mx-0 mt-1 text-[15px] leading-5;
+  }
+  .stage,
+  .step-end .stage,
+  .step-bye .stage {
+    @apply m-0 py-0;
+    grid-area: 1 / 1 / 4 / 2;
+    align-self: center;
+  }
+  .answer,
+  .step-end .answer {
+    @apply m-0 pt-0;
+    grid-area: 2 / 2 / 3 / 3;
+  }
+  .act {
+    @apply items-start pb-2 pt-2;
+    grid-area: 3 / 2 / 4 / 3;
+  }
+  .cta {
+    @apply min-h-11 w-auto px-7;
+  }
+  .btn-quiet.cta {
+    @apply -ml-2 px-2;
+  }
+  .step-end .act {
+    @apply flex-row items-center justify-start gap-5;
+  }
+  .chips {
+    @apply mx-0 justify-start gap-1.5;
+  }
+  .chip {
+    @apply min-h-9 px-3 text-[14px];
+  }
+  app-own-words {
+    @apply mx-0;
+  }
+  app-own-words + .chips {
+    @apply mt-2;
+  }
+  .zones:not([hidden]),
+  .range,
+  dl {
+    @apply mx-0;
+  }
+  .zone {
+    @apply min-h-[60px];
+  }
+  dl {
+    @apply gap-y-0 py-1 text-[14px] leading-[19px];
+  }
+  .step-bye .ask {
+    @apply m-0;
+  }
+  /* Arriving: the question on the left, the faces on the right. */
+  .step-arrive .ask {
+    grid-area: 1 / 1 / 2 / 2;
+  }
+  .step-end,
+  .step-bye {
+    --face: clamp(110px, 40svh, 170px);
+  }
+  .step-arrive .act {
+    grid-area: 2 / 1 / 3 / 2;
+  }
+  .step-arrive .answer {
+    display: none;
+  }
+  .faces {
+    @apply py-0;
+    grid-area: 1 / 2 / 3 / 3;
+    row-gap: 0;
+  }
+  .faces app-face {
+    width: 15.5svh;
+    height: 15.5svh;
+  }
+  .faces span {
+    @apply text-label-md;
+  }
+}

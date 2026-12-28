@@ -40,7 +40,7 @@ describe('preferences', () => {
     const i18n = TestBed.inject(LanguageService);
     i18n.set('ca');
     TestBed.tick();
-    expect(i18n.t().common.anotherQuestion).toBe('Una altra pregunta');
+    expect(i18n.t().common.home).toBe('Inici');
     expect(document.documentElement.lang).toBe('ca');
     expect(localStorage.getItem('lore-lang')).toBe('ca');
   });

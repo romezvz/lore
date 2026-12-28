@@ -1,48 +1,48 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { FeelPage } from './feel/feel-page';
-import { ReflectPage } from './reflect/reflect-page';
+import { JourneyPage } from './journey/journey-page';
 
 /** LORE must never persist emotional content: only the two preference keys may exist. */
 describe('privacy', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal('scrollTo', () => {});
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
+  afterEach(() => vi.unstubAllGlobals());
 
-  it('Feel shows questions for a chosen emotion and stores nothing', async () => {
-    const fixture = TestBed.createComponent(FeelPage);
-    await fixture.whenStable();
+  it('goes through a hard day and stores nothing, in the browser or in its history', async () => {
+    const fixture = TestBed.createComponent(JourneyPage);
     const root: HTMLElement = fixture.nativeElement;
+    const click = async (selector: string) => {
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+      await fixture.whenStable();
+    };
+    await fixture.whenStable();
     expect(root.querySelectorAll('[data-emotion]').length).toBe(9);
 
-    root.querySelector<HTMLButtonElement>('[data-emotion="anxious"]')!.click();
-    await fixture.whenStable();
-    const first = root.querySelector('h1')!.textContent!.trim();
-    expect(first.endsWith('?')).toBe(true);
+    await click('[data-emotion="anxious"]');
+    await click('[data-next]');
+    await click('.chip');
+    await click('[data-next]');
+    expect(root.querySelector('h1')!.textContent).toBe('¿Qué te ronda la cabeza?');
+    await click('.chip');
+    await click('[data-next]');
+    await click('[data-zone="out"]');
+    await click('[data-finish]');
+    expect(root.querySelector('h1')!.textContent).toBe('Lo que pesaba se queda fuera.');
 
-    root.querySelector<HTMLButtonElement>('.btn-primary')!.click();
-    await fixture.whenStable();
-    expect(root.querySelector('h1')!.textContent!.trim()).not.toBe(first);
-
-    expect(location.pathname).not.toContain('anxious');
+    expect(location.href).not.toMatch(/anxious|end/);
+    expect(JSON.stringify(history.state)).not.toMatch(/anxious|plazo|todo/i);
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
-  });
-
-  it('Reflect changes question without repeating and stores nothing', async () => {
-    const fixture = TestBed.createComponent(ReflectPage);
-    await fixture.whenStable();
-    const root: HTMLElement = fixture.nativeElement;
-    let previous = root.querySelector('h1')!.textContent!.trim();
-    for (let i = 0; i < 30; i++) {
-      root.querySelector<HTMLButtonElement>('.btn-primary')!.click();
-      await fixture.whenStable();
-      const current = root.querySelector('h1')!.textContent!.trim();
-      expect(current).not.toBe(previous);
-      previous = current;
-    }
-    expect(localStorage.length).toBe(0);
   });
 });

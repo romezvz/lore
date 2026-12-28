@@ -1,2 +1,2 @@
-/** Where the app starts (Feel, Reflect, Play); / is the landing. */
+/** Where the app starts (the guided journey); / is the landing. */
 export const HOME_PATH = '/home';
