@@ -156,6 +156,27 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Where the eyes and mouth look (landing pile): an offset in the face's own units. */
+.face .cut,
+.face .cut-s {
+  translate: var(--look, 0 0);
+}
+/* Faces of the landing pile: only their shape takes the pointer. */
+.still .face-idle {
+  pointer-events: auto;
+}
+/* Faces that rest on something: they only blink, and change tone softly. */
+.still .cut,
+.still .cut-s {
+  transition:
+    fill 280ms,
+    stroke 280ms;
+}
+.still .face-idle,
+.still .ov-a,
+.still .ov-b {
+  animation: none;
+}
 .face-idle,
 .face .ov-a,
 .face .ov-b,

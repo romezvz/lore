@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { EMOTIONS } from '../content/emotions';
+import { FEEL_QUESTIONS } from '../content/feel-questions';
 import { LanguageService } from '../core/language.service';
+import { SHORT_QUESTIONS } from './face-pile';
 import { Landing } from './landing';
 
 describe('Landing', () => {
@@ -22,28 +25,30 @@ describe('Landing', () => {
     const { fixture, root } = await render();
     TestBed.inject(LanguageService).set('ca');
     await fixture.whenStable();
-    expect(root.querySelector('main a')?.textContent?.trim()).toBe('Troba la calma');
+    expect(root.querySelector('main a')?.textContent?.trim()).toBe('Com et sents?');
     expect(document.title).toBe('LORE — Un petit espai per a tu.');
   });
 
-  it('pauses the breath', async () => {
+  it('shows the nine faces, named, and a question from Feel when one is chosen', async () => {
     const { fixture, root } = await render();
-    const control = () => root.querySelector<HTMLButtonElement>('app-living-breath button');
-    control()!.click();
-    await fixture.whenStable();
-    expect(root.querySelector('.breath')?.classList.contains('paused')).toBe(true);
-    expect(control()!.getAttribute('aria-label')).toBe('Reproducir la animación');
+    const faces = [...root.querySelectorAll<HTMLButtonElement>('app-face-pile button')];
+    expect(faces.map((face) => face.getAttribute('aria-label'))).toHaveLength(EMOTIONS.length);
+    const tired = root.querySelector<HTMLButtonElement>('[data-emotion="tired"]')!;
+    const asked = async () => {
+      tired.click();
+      await fixture.whenStable();
+      return root.querySelector('app-face-pile p')!.textContent!.replace(/\s+/g, ' ').trim();
+    };
+    const first = await asked();
+    expect(tired.getAttribute('aria-pressed')).toBe('true');
+    expect(first.startsWith('Cansancio. ')).toBe(true);
+    expect(FEEL_QUESTIONS.es.tired).toContain(first.replace('Cansancio. ', ''));
+    expect(await asked()).not.toBe(first);
+    expect(localStorage.length).toBe(0);
   });
 
-  it('offers no pause control when the device reduces motion', async () => {
-    const real = window.matchMedia;
-    window.matchMedia = ((query: string) => ({
-      matches: query.includes('reduced-motion'),
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    })) as unknown as typeof window.matchMedia;
-    const { root } = await render();
-    window.matchMedia = real;
-    expect(root.querySelector('app-living-breath button')).toBeNull();
+  it('has at least two short questions for every face', () => {
+    for (const emotion of EMOTIONS)
+      expect(SHORT_QUESTIONS[emotion].length, emotion).toBeGreaterThan(1);
   });
 });

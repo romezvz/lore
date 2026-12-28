@@ -5,51 +5,62 @@ import { HOME_PATH } from '../core/navigation';
 import { Icon } from '../ui/icon';
 import { Preferences } from '../ui/preferences';
 import { Wordmark } from '../ui/wordmark';
-import { LivingBreath } from './living-breath';
+import { FacePile } from './face-pile';
 
 /**
- * Welcome page: the Living Breath, one line and the way in. The wordmark sits exactly where Home's
- * does. The link to the app is a full page load: the landing runs without the router (see main.ts).
+ * Welcome page: one line, the nine faces piled up with a question from the app and, under them, the
+ * way in. The wordmark sits exactly where Home's does. The link to the app is a full page load: the
+ * landing runs without the router (see main.ts).
  *
- * `--size`, the breath's diameter, is what the screen has left once everything else is placed, in
- * `svh` so it does not change while a mobile browser hides its toolbar.
+ * The faces take whatever height the text leaves, in `svh` so nothing moves while a mobile browser
+ * hides its toolbar. On phones held sideways, text and faces go side by side.
  */
 @Component({
   selector: 'app-root',
-  imports: [Icon, LivingBreath, Preferences, Wordmark],
+  imports: [FacePile, Icon, Preferences, Wordmark],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:
-      'page min-h-svh max-w-[1216px] px-[max(clamp(16px,20vw_-_48px,24px),env(safe-area-inset-left))] pb-[max(16px,env(safe-area-inset-bottom))] md:px-8 lg:px-8 [--size:clamp(168px,min(84vw,100svh-416px),460px)] lg:[--size:clamp(280px,min(45vw,100svh-184px),580px)]',
+      'flex min-h-svh flex-col overflow-clip pt-[max(0.75rem,env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)]',
   },
   template: `
     @let t = i18n.t();
     @let l = t.landing;
-    <header class="flex items-center justify-between pt-1">
+    <header class="frame flex items-center justify-between pt-1">
       <app-wordmark class="h-[19px] md:h-[22px]" />
       <app-preferences />
     </header>
 
     <main
-      class="flex flex-1 flex-col items-center justify-center gap-[clamp(12px,3svh,28px)] py-3 text-center lg:flex-row lg:justify-between lg:gap-12 lg:text-left"
+      class="flex flex-1 flex-col flat:grid flat:grid-cols-2 flat:grid-rows-[1fr_auto_auto_1fr] flat:gap-y-4"
     >
-      <app-living-breath class="lg:order-last" />
-      <div class="flex w-full max-w-[460px] flex-col items-center lg:items-start">
+      <div
+        class="frame flex flex-col items-center pt-[clamp(8px,3.4svh,44px)] text-center md:max-lg:pt-[7svh] flat:!row-start-2 flat:!items-start flat:!pr-4 flat:!pt-0 flat:!text-left"
+      >
         <h1
-          class="font-display text-[clamp(28px,8.7vw,34px)] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[40px] lg:text-[clamp(44px,3.9vw,56px)]"
+          class="text-balance font-display text-[clamp(32px,10vw,40px)] font-semibold leading-[1.08] tracking-[-0.03em] [word-spacing:0.06em] md:text-[52px] lg:text-[clamp(52px,min(5.2vw,9svh),80px)] flat:!text-[30px]"
         >
           {{ t.tagline }}
         </h1>
-        <p class="mt-3 whitespace-pre-line text-balance text-body-lg text-muted lg:mt-5">
+        <p
+          class="mt-3 text-balance text-body-lg text-muted lg:mt-[clamp(8px,1.8svh,16px)] lg:text-[20px] lg:leading-[30px] flat:!mt-2"
+        >
           {{ l.description }}
         </p>
+      </div>
+      <app-face-pile
+        class="mt-[clamp(12px,6svh-14px,52px)] min-h-[clamp(180px,38svh,420px)] flex-1 flat:!col-start-2 flat:!row-span-4 flat:!row-start-1 flat:!mt-0 flat:!min-h-0"
+      />
+      <div
+        class="frame flex flex-col items-center pt-[clamp(12px,3svh,32px)] flat:!row-start-3 flat:!items-start flat:!pr-4 flat:!pt-0"
+      >
         <a
           [href]="homePath"
-          class="btn-primary mt-[clamp(20px,3.3svh,28px)] min-h-[52px] w-full gap-2 md:w-auto lg:mt-10 lg:min-h-14 lg:px-10 lg:text-[16px]"
+          class="btn-primary min-h-[52px] w-full gap-2 text-[16px] md:w-auto md:px-10 lg:min-h-14"
         >
           {{ l.cta }}<app-icon name="forward" class="size-[18px]" />
         </a>
-        <p class="mt-3 text-body-md text-muted lg:mt-4">{{ l.free }}</p>
+        <p class="mt-2.5 text-body-md text-muted">{{ l.free }}</p>
       </div>
     </main>
 
@@ -58,6 +69,19 @@ import { LivingBreath } from './living-breath';
         >{{ l.signature }}<span class="sr-only"> {{ l.newTab }}</span></a
       >
     </footer>
+  `,
+  styles: `
+    .frame {
+      @apply mx-auto w-full max-w-[1216px];
+      padding-left: max(clamp(1rem, 20vw - 3rem, 1.5rem), env(safe-area-inset-left));
+      padding-right: max(clamp(1rem, 20vw - 3rem, 1.5rem), env(safe-area-inset-right));
+    }
+    @media (min-width: 768px) {
+      .frame {
+        padding-left: max(2rem, env(safe-area-inset-left));
+        padding-right: max(2rem, env(safe-area-inset-right));
+      }
+    }
   `,
 })
 export class Landing {

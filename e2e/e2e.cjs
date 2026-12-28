@@ -397,93 +397,92 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   const CTA = 'main a[href="/home"]';
   const dark = () => page.$eval('html', (h) => h.classList.contains('dark'));
   check('Landing at / with one h1 and the way in', landing.status() === 200 && (await path()) === '/' && (await text('h1')) === 'A little space for yourself.' && (await page.$$('h1')).length === 1 && (await page.$(CTA)) !== null);
-  // The breath, stepped through a whole cycle: never outside its box or the screen, never moving the rest.
-  const offscreen = [], clipped = [], shifted = [];
-  for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [768, 1024], [1024, 768], [1280, 720], [1440, 900]]) {
+  // The faces, at rest (reduced motion settles them at once), with a question on screen.
+  const offscreen = [], loose = [];
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [844, 390], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
     await page.setViewport({ width: w, height: h });
-    await sleep(100);
+    await go('/');
     const r = await page.evaluate((cta) => {
       const box = (e) => e.getBoundingClientRect();
-      const breath = box(document.querySelector('app-living-breath'));
-      const circles = [...document.querySelectorAll('.breath span')];
-      const anims = circles.flatMap((c) => c.getAnimations());
-      const place = () => [...document.querySelectorAll('h1, main a, main p, .heart')].map((e) => { const b = box(e); return [b.x, b.y, b.width].join(); }).join(';');
-      anims.forEach((a) => a.pause());
-      const start = place();
-      let out = 0, moved = false;
-      for (let t = 0; t <= 10000; t += 250) {
-        anims.forEach((a) => { a.currentTime = 10000 + t; });
-        for (const c of circles) { const b = box(c); out = Math.max(out, breath.left - b.left, b.right - breath.right, breath.top - b.top, b.bottom - breath.bottom, -b.left, b.right - innerWidth); }
-        if (place() !== start) moved = true;
-      }
-      return { out, moved, count: anims.length, cta: box(document.querySelector(cta)).bottom <= innerHeight };
+      const faces = [...document.querySelectorAll('app-face-pile .face-idle')].map(box);
+      const texts = [...document.querySelectorAll('h1, main a, main p')].map(box);
+      const footer = box(document.querySelector('footer a'));
+      const apart = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+      return {
+        cta: box(document.querySelector(cta)).bottom <= innerHeight,
+        free: [0.1, 0.5, 0.9].every((x) => [0.1, 0.9].every((y) => {
+          const b = box(document.querySelector(cta));
+          return document.elementFromPoint(b.left + b.width * x, b.top + b.height * y)?.closest(cta);
+        })),
+        inside: faces.length === 9 && faces.every((b) => b.left > -b.width * 0.2 && b.right < innerWidth + b.width * 0.2 && b.top + b.height / 2 < footer.top),
+        clear: texts.length === 5 && faces.every((b) => texts.every((t) => apart(b, t))),
+      };
     }, CTA);
     if (!r.cta) offscreen.push(`${w}x${h}`);
-    if (r.out > 1 || r.count !== 5) clipped.push(`${w}x${h}: ${r.out.toFixed(1)} px, ${r.count} circles`);
-    if (r.moved) shifted.push(`${w}x${h}`);
+    if (!r.inside || !r.clear || !r.free) loose.push(`${w}x${h}: inside ${r.inside}, clear of the text ${r.clear}, button free ${r.free}`);
   }
   check('Landing call to action on screen without scrolling', offscreen.length === 0, offscreen.join(' '));
-  check('Breath stays inside its box through the whole cycle', clipped.length === 0, clipped.join(' '));
-  check('Nothing else moves while it breathes, centre included', shifted.length === 0, shifted.join(' '));
+  check('The nine faces rest on screen, clear of the text and the button, from phone to desktop', loose.length === 0, loose.join(' '));
+  const poses = (p) => p.$$eval('app-face-pile button', (l) => l.map((b) => b.style.transform).join());
+  const asked = (p) => p.$eval('app-face-pile p', (e) => e.textContent.replace(/\s+/g, ' ').trim()).catch(() => '');
+  const chosen = (p) => p.$$eval('app-face-pile [aria-pressed="true"]', (l) => l.map((b) => b.dataset.emotion).join());
+  const still = [await poses(page), await asked(page)];
+  await sleep(1200);
+  check('Reduced motion: the faces are already in place, one has asked, and nothing moves', still[1].startsWith('Tired. ') && still[0] === (await poses(page)) && still[1] === (await asked(page)));
+  await page.emulateMediaFeatures([]);
+
+  const pile = await (await browser.createBrowserContext()).newPage();
+  pile.on('pageerror', (e) => errors.push(e.message));
+  await inEnglish(pile);
+  await pile.setViewport({ width: 1280, height: 800 });
+  await pile.goto(BASE + '/', { waitUntil: 'networkidle0' });
+  const falling = await poses(pile);
+  await sleep(2600);
+  check('The faces fall in, and one asks its question by itself', falling !== (await poses(pile)) && (await chosen(pile)) === 'tired' && (await asked(pile)).startsWith('Tired. '), await asked(pile));
+  const centre = (emotion) => pile.$eval(`[data-emotion="${emotion}"]`, (e) => { const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+  let at = await centre('happy');
+  await pile.mouse.click(at.x, at.y);
+  await sleep(300);
+  const first = await asked(pile);
+  await sleep(1500);
+  at = await centre('happy');
+  await pile.mouse.click(at.x, at.y);
+  await sleep(300);
+  check('Choosing a face shows its question, and another one the next time', first.startsWith('Happy. ') && (await asked(pile)).startsWith('Happy. ') && (await asked(pile)) !== first && (await chosen(pile)) === 'happy', first);
+  await pile.mouse.move(20, 20);
+  await sleep(6500);
+  const rest = await poses(pile);
+  const kept = await asked(pile);
+  await sleep(700);
+  check('After the first touch the turns stop, and the pile comes to rest', rest === (await poses(pile)) && kept.startsWith('Happy. '), kept);
+  at = await centre('calm');
+  await pile.mouse.move(at.x, at.y);
+  await pile.mouse.down();
+  await pile.mouse.move(at.x - 60, at.y - 320, { steps: 10 });
+  await sleep(500);
+  const held = await centre('calm');
+  await pile.mouse.up();
+  await sleep(1500);
+  const dropped = await centre('calm');
+  check('A face follows the drag, falls back when let go and asks nothing', Math.hypot(held.x - at.x + 60, held.y - at.y + 320) < 25 && dropped.y > held.y + 40 && (await asked(pile)) === kept, `from ${Math.round(at.x)},${Math.round(at.y)} to ${Math.round(held.x)},${Math.round(held.y)}, then ${Math.round(dropped.x)},${Math.round(dropped.y)}`);
+  await pile.focus('[data-theme-toggle]');
+  await pile.keyboard.press('Tab');
+  const reached = await pile.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  await pile.keyboard.press('Tab');
+  await pile.keyboard.press('Enter');
+  await sleep(300);
+  check('Keyboard: Tab goes through the faces and Enter asks', reached === 'Happy' && (await asked(pile)).startsWith('Calm. ') && (await chosen(pile)) === 'calm');
+  await pile.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+  await pile.goto(BASE + '/', { waitUntil: 'networkidle0' });
+  await sleep(2600);
+  at = await centre('neutral');
+  await pile.touchscreen.tap(at.x, at.y);
+  await sleep(300);
+  check('Touch: a tap asks', (await asked(pile)).startsWith('Neutral. '), await asked(pile));
+  await pile.close();
   await page.setViewport({ width: 390, height: 844 });
   await go('/');
-  const [end, next, mid] = await page.evaluate((times) => {
-    const circles = [...document.querySelectorAll('.breath span')];
-    const anims = circles.flatMap((c) => c.getAnimations());
-    const was = anims.map((a) => a.currentTime);
-    const read = times.map((t) => {
-      anims.forEach((a) => { a.currentTime = t; });
-      return circles.map((c) => new DOMMatrix(getComputedStyle(c).transform).a);
-    });
-    anims.forEach((a, i) => { a.currentTime = was[i]; });
-    return read;
-  }, [19999, 20001, 22000]);
-  check('Breath loops without a jump, and its circles are out of step', end.every((v, i) => Math.abs(v - next[i]) < 0.002) && new Set(mid.map((v) => v.toFixed(3))).size >= 5, mid.map((v) => v.toFixed(2)).join(' '));
-  const size = () => page.$eval('.breath .core', (c) => c.getBoundingClientRect().width);
-  const w0 = await size();
-  await sleep(1500);
-  const w1 = await size();
-  await page.click('button[aria-label="Pause the animation"]');
-  await sleep(100);
-  const w2 = await size();
-  await sleep(800);
-  const w3 = await size();
-  await page.click('button[aria-label="Play the animation"]');
-  await sleep(1500);
-  check('Breath moves, pauses where it is and resumes', w0 !== w1 && Math.abs(w2 - w3) < 0.01 && (await size()) !== w3);
-  // The whole composition is the pause button; its icon shows only under a mouse, with keyboard focus or while paused.
-  const breath = await (await browser.createBrowserContext()).newPage();
-  breath.on('pageerror', (e) => errors.push(e.message));
-  const state = async () => {
-    await sleep(400);
-    return breath.evaluate(() => ({
-      icon: getComputedStyle(document.querySelector('app-living-breath .hint')).opacity,
-      paused: document.querySelector('.breath').getAnimations({ subtree: true }).every((a) => a.playState === 'paused'),
-    }));
-  };
-  const is = (s, paused, icon) => s.paused === paused && s.icon === (icon ? '1' : '0');
-  await breath.setViewport({ width: 1280, height: 800 });
-  await breath.goto(BASE + '/', { waitUntil: 'networkidle0' });
-  const idle = await state();
-  await breath.hover('app-living-breath button');
-  const hovered = await state();
-  await breath.mouse.move(5, 5);
-  check('No pause icon at rest; it shows under the mouse', is(idle, false, false) && is(hovered, false, true) && is(await state(), false, false));
-  await breath.evaluate(() => document.querySelector('[data-theme-toggle]').focus());
-  await breath.keyboard.press('Tab');
-  const focused = await state();
-  await breath.keyboard.press('Enter');
-  const entered = await state();
-  await breath.keyboard.press('Space');
-  check('Keyboard: Tab shows the icon, Enter pauses, Space resumes', is(focused, false, true) && is(entered, true, true) && is(await state(), false, true));
-  await breath.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
-  await breath.goto(BASE + '/', { waitUntil: 'networkidle0' });
-  const untouched = await state();
-  await breath.tap('app-living-breath button');
-  const tapped = await state();
-  await breath.tap('app-living-breath button');
-  check('Touch: a tap pauses and shows how to resume, another resumes and hides it', is(untouched, false, false) && is(tapped, true, true) && is(await state(), false, false));
-  await breath.close();
   check('Landing stores nothing by itself', (await page.evaluate(() => Object.keys(localStorage).join())) === 'lore-lang');
   await page.click('button[aria-haspopup="menu"]');
   await sleep(300);
@@ -491,22 +490,15 @@ const ROUTES = ['/home', '/feel', '/play', '/play/orbit', '/play/flow', '/play/b
   const before = await dark();
   await page.click('[data-theme-toggle]');
   await sleep(200);
-  check('Landing in Spanish, with the theme switched', (await text('h1')) === 'Un pequeño espacio para ti.' && (await text(CTA)) === 'Encuentra la calma' && (await page.title()) === 'LORE — Un pequeño espacio para ti.' && (await dark()) !== before);
+  check('Landing in Spanish, with the theme switched', (await text('h1')) === 'Un pequeño espacio para ti.' && (await text(CTA)) === '¿Cómo te sientes?' && (await page.title()) === 'LORE — Un pequeño espacio para ti.' && (await dark()) !== before);
   await page.click(CTA);
   await page.waitForSelector('app-home-page');
   check('The way in opens Home with language and theme kept', (await path()) === '/home' && (await text('h1')) === 'Siente más. Haz menos.' && (await dark()) !== before);
-  check('The breath does not follow into the app', (await page.$('.breath')) === null);
   // Back may restore the landing from the back/forward cache (no load event): it must not show old preferences.
   await page.evaluate(() => { localStorage.setItem('lore-lang', 'ca'); setTimeout(() => history.back()); });
   await sleep(2500);
   check('Back returns to the landing, up to date with the app', (await path()) === '/' && (await text('h1')) === 'Un petit espai per a tu.');
   await page.evaluate(() => localStorage.clear());
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  await go('/');
-  const still = await size();
-  await sleep(800);
-  check('Reduced motion: the breath rests, with nothing to pause', (await size()) === still && (await page.$('app-living-breath button')) === null);
-  await page.emulateMediaFeatures([]);
   const installed = await (await browser.createBrowserContext()).newPage();
   installed.on('pageerror', (e) => errors.push(e.message));
   await installed.evaluateOnNewDocument(() => {

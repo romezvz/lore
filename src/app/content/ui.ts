@@ -65,7 +65,7 @@ const en = {
   },
   landing: {
     description: 'Name how you feel. Play without goals.\nReflect without writing.',
-    cta: 'Find your calm',
+    cta: 'How are you feeling?',
     free: 'Free. No account needed.',
     newTab: '(opens in a new tab)',
     signature: 'Made by ROMEZVZ',
@@ -182,7 +182,7 @@ const es: Dictionary = {
   },
   landing: {
     description: 'Ponle nombre a lo que sientes.\nJuega sin metas. Reflexiona sin escribir.',
-    cta: 'Encuentra la calma',
+    cta: '¿Cómo te sientes?',
     free: 'Gratis. Sin cuenta.',
     newTab: '(se abre en una pestaña nueva)',
     signature: 'Creado por ROMEZVZ',
@@ -297,7 +297,7 @@ const ca: Dictionary = {
   },
   landing: {
     description: 'Posa nom al que sents. Juga sense metes. Reflexiona sense escriure.',
-    cta: 'Troba la calma',
+    cta: 'Com et sents?',
     free: 'Gratis. Sense compte.',
     newTab: '(s’obre en una pestanya nova)',
     signature: 'Creat per ROMEZVZ',

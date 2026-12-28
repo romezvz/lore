@@ -69,6 +69,12 @@ module.exports = {
   },
   plugins: [
     require('@tailwindcss/forms'),
+    // Phones held sideways: the landing puts text and faces side by side.
+    ({ addVariant }) =>
+      addVariant(
+        'flat',
+        '@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px)',
+      ),
     // Where the footer shows (not on low desktop windows nor on phones held sideways), and the low
     // phones where it takes less room.
     ({ addVariant }) =>
