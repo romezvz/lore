@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from './app/app';
 import { appConfig, landingConfig } from './app/app.config';
+import { reloadIfMissingFile } from './app/core/missing-file';
 import { browserStorage } from './app/core/storage';
 
 // The landing lives at /, in its own chunk and without the router. Everything else is the app,
@@ -24,4 +25,7 @@ addEventListener('pageshow', (event) => {
   if (event.persisted && preferences() !== seen) location.reload();
 });
 
-start.catch((error: unknown) => console.error(error));
+start.catch((error: unknown) => {
+  console.error(error);
+  reloadIfMissingFile(error);
+});
