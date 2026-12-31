@@ -432,6 +432,8 @@ export class JourneyPage {
 
   protected async save(): Promise<void> {
     const blob = await summaryImage(this.conclusion(), this.face().current());
-    if (blob && (await savePicture(blob, this.c().end.file))) this.saved.set(true);
+    if (!blob) return;
+    savePicture(blob, this.c().end.file);
+    this.saved.set(true);
   }
 }

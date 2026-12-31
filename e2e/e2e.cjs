@@ -257,15 +257,20 @@ const OLD = ['/feel', '/reflect', '/play', '/play/orbit', '/play/flow', '/play/b
     const create = URL.createObjectURL;
     URL.createObjectURL = (blob) => ((window.__blob = blob), create(blob));
     HTMLAnchorElement.prototype.click = function () { window.__file = this.download; };
+    // Like a phone: it could share, but the image must be downloaded.
+    navigator.canShare = () => true;
+    navigator.share = async () => { window.__shared = true; };
+    const media = window.matchMedia.bind(window);
+    window.matchMedia = (query) => (query === '(pointer: coarse)' ? { matches: true } : media(query));
   });
   await press(page, '[data-save]');
   await page.waitForFunction(() => window.__blob, { timeout: 4000 });
   const image = await page.evaluate(async () => {
     const b = await createImageBitmap(window.__blob);
-    return { type: window.__blob.type, w: b.width, h: b.height, file: window.__file };
+    return { type: window.__blob.type, w: b.width, h: b.height, file: window.__file, shared: !!window.__shared };
   });
   await sleep(100);
-  check('The conclusion is saved as an image', image.type === 'image/png' && image.w === 1080 && image.h >= 1350 && image.file === 'lore-today.png' && (await text('[data-save]')) === 'Image saved', JSON.stringify(image));
+  check('The conclusion is downloaded as an image, without the share sheet', image.type === 'image/png' && image.w === 1080 && image.h >= 1350 && /^lore-today-\d{4}-\d\d-\d\d-\d{6}\.png$/.test(image.file) && !image.shared && (await text('[data-save]')) === 'Image saved', JSON.stringify(image));
   await press(page, '[data-next]');
   await sleep(300);
   check('The goodbye says where the answers are', (await text('.note')) === 'What you told me is only in your image.');

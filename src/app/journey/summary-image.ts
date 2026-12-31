@@ -141,26 +141,23 @@ function drawFace(
   context.restore();
 }
 
-/**
- * Hands the picture over: phones open their own share sheet (where it can go to the photos), and
- * everything else downloads it. Returns whether it was handed over.
- */
-export async function savePicture(blob: Blob, name: string): Promise<boolean> {
-  const file = new File([blob], `${name}.png`, { type: 'image/png' });
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return true;
-    } catch (error) {
-      // Closed without choosing: nothing was kept. Any other failure falls back to the download.
-      if ((error as DOMException).name === 'AbortError') return false;
-    }
-  }
+/** Downloads the picture on every device, phones included: no share sheet (Jose, 2026-12-31). */
+export function savePicture(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = file.name;
+  link.download = fileName(name);
+  document.body.append(link);
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return true;
+  link.remove();
+  // Safari on iOS reads the file only after the person accepts the download: keep the URL alive meanwhile.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+/** name-YYYY-MM-DD-HHMMSS.png, local time: the phone never offers to replace an earlier picture. */
+function fileName(name: string, date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+  return `${name}-${day}-${time}.png`;
 }
